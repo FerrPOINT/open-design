@@ -41,7 +41,7 @@ describe('Central Auth verification', () => {
       hostOrigin: null, catalogUrl: null, applicationKey: 'open-design',
     });
     sign = (overrides = {}) => new SignJWT({
-      sub: 'alice', sid: 'central-session', iss: issuer, aud: 'sdlc',
+      sub: 'alice', sid: 'central-session', iss: issuer, aud: 'pdlc',
       exp: Math.floor(Date.now() / 1000) + 120, ...overrides,
     }).setProtectedHeader({ alg: 'ES256', kid: 'test-key' }).sign(keys.privateKey);
   });
@@ -56,12 +56,12 @@ describe('Central Auth verification', () => {
     expect(principal.deadline - performance.now()).toBeLessThanOrEqual(60_000);
     const other = await generateKeyPair('ES256');
     const forged = await new SignJWT({ sub: 'alice', sid: 'session' })
-      .setIssuer(issuer).setAudience('sdlc').setExpirationTime('2m')
+      .setIssuer(issuer).setAudience('pdlc').setExpirationTime('2m')
       .setProtectedHeader({ alg: 'ES256', kid: 'test-key' }).sign(other.privateKey);
     await expect(verify(forged)).rejects.toMatchObject({ status: 401 });
   });
   it('rejects wrong issuer/audience, expiry and a token without a browser session', async () => {
-    for (const overrides of [{ iss: 'https://foreign.example' }, { aud: 'another-service' },
+    for (const overrides of [{ iss: 'https://foreign.example' }, { aud: 'another-service' }, { aud: 'sdlc' },
       { exp: Math.floor(Date.now() / 1000) - 1 }, { sid: undefined }]) {
       await expect(verify(await sign(overrides))).rejects.toMatchObject({ status: 401 });
     }

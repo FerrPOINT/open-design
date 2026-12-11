@@ -76,7 +76,7 @@ export function createPdlcVerifier(config: PdlcConfiguration, internalOrigin = p
     let claims;
     try {
       ({ payload: claims } = await jwtVerify(token, jwks, {
-        issuer: config.issuer, audience: 'sdlc', algorithms: ['ES256'],
+        issuer: config.issuer, audience: 'pdlc', algorithms: ['ES256'],
         requiredClaims: ['sub', 'exp', 'sid'],
       }));
     } catch (error) {
