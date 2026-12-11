@@ -5,9 +5,6 @@ packages:
   - shells/*
   - e2e
 
-patchedDependencies:
-  '@pdlc/ui@0.3.0': vendor/pdlc-ui-pdlc81.patch
-
 overrides:
   brace-expansion: 5.0.6
   devalue: 5.8.1
