@@ -98,7 +98,11 @@ it('revokes a running operation at the next proof deadline and disposes finished
   const finished = vi.fn();
   authorize.mockClear().mockResolvedValue({
     identity: { subject: 'alice', email: 'alice@example.test', displayName: 'Alice' },
-    credential: { kind: 'browser', sessionId: 'real-central-sid' },
+    credential: { kind: 'browser', sessionId: 'real-central-sid', applicationAccess: {
+      schema_version: 1, issuer: 'https://auth.example', subject: 'alice', role: 'user',
+      applications: ['open-design'], revision: 1, enforced: true, observed_at: new Date().toISOString(),
+      expires_at: new Date(Date.now() + 60_000).toISOString(),
+    } },
     expiresAt: Date.now() + 120_000, deadline: performance.now() + 20,
   });
   const disposeMonitor = watchPdlcAuthorization({ key: 'finished', authorize }, finished);

@@ -48,9 +48,14 @@ describe('PDLC request boundary', () => {
     if (!available) throw new ApplicationAccessError(503, 'offline');
     if (revoked || !['alice', 'alice-next', 'bob'].includes(token)) throw new ApplicationAccessError(401, 'revoked');
     const subject = token === 'alice-next' ? 'alice' : token;
+    const now = Date.now();
     return {
       identity: { subject, email: `${subject}@example.test`, displayName: subject },
-      credential: { kind: 'browser' as const, sessionId: `central-${subject}` },
+      credential: { kind: 'browser' as const, sessionId: `central-${subject}`, applicationAccess: {
+        schema_version: 1, issuer: config.issuer, subject, role: 'user', applications: ['open-design'],
+        revision: 1, enforced: true, observed_at: new Date(now).toISOString(),
+        expires_at: new Date(now + proofLifetime).toISOString(),
+      } },
       expiresAt: Date.now() + 120_000, deadline: performance.now() + proofLifetime,
     };
   });
@@ -137,8 +142,11 @@ describe('PDLC request boundary', () => {
     expect(setCookie).not.toContain('alice');
     const cookie = cookieOf(response);
     expect((await fetch(origin + '/artifacts/result.html', { headers: { Cookie: cookie } })).status).toBe(200);
-    const data = await (await fetch(origin + '/api/pdlc/session', { headers: { Cookie: cookie } })).json() as PdlcSessionResponse;
+    const readback = await fetch(origin + '/api/pdlc/session', { headers: { Cookie: cookie } });
+    expect(readback.headers.get('cache-control')).toBe('no-store');
+    const data = await readback.json() as PdlcSessionResponse;
     expect(data.identity.subject).toBe('alice');
+    expect(data).toMatchObject({ application_access: { subject: 'alice', applications: ['open-design'] } });
     expect(verify).toHaveBeenCalledTimes(3);
   });
   it('does not fall back from an explicit invalid bearer to a valid binding', async () => {

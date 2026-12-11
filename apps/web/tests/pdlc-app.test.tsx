@@ -39,11 +39,11 @@ describe('PDLC studio entry', () => {
     vi.mocked(completeSso).mockReset().mockResolvedValue(session());
     vi.mocked(beginSso).mockReset().mockResolvedValue();
     vi.mocked(endSso).mockReset();
-    fetcher = vi.fn<typeof fetch>(async (input) => {
+    fetcher = vi.fn<typeof fetch>(async (input, init) => {
       const url = String(input);
       if (url === '/api/pdlc/inference/status') return new Response('{"state":"ready","model":"studio-main"}');
       if (url === '/api/pdlc/projects') return new Response('{"projects":[]}');
-      if (url === '/api/pdlc/session') return new Response(JSON.stringify({
+      if (url === '/api/pdlc/session' && init?.method === 'POST') return new Response(JSON.stringify({
         identity: { subject: profileSubject, email: 'alice@example.test', displayName: 'Алиса' },
         expiresAt: Date.now() + 120_000,
       }), { status: sessionStatus });
@@ -51,13 +51,15 @@ describe('PDLC studio entry', () => {
         if (logoutFailure) throw new TypeError('Product transport unavailable');
         return new Response(null, { status: 204 });
       }
-      if (url === issuer + '/auth/access') {
+      if (url === '/api/pdlc/session') {
         const now = Date.now();
         return new Response(JSON.stringify({
-        schema_version: 1, issuer, subject: 'alice', role: 'user', applications: ['open-design'],
-        revision: 1, enforced: true, observed_at: new Date(now).toISOString(),
-        expires_at: new Date(now + 60_000).toISOString(),
-      }), { status: admissionStatus });
+          application_access: {
+            schema_version: 1, issuer, subject: 'alice', role: 'user', applications: ['open-design'],
+            revision: 1, enforced: true, observed_at: new Date(now).toISOString(),
+            expires_at: new Date(now + 60_000).toISOString(),
+          },
+        }), { status: admissionStatus });
       }
       throw new Error('Unexpected fixture request: ' + url);
     });

@@ -5,7 +5,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import type { Express, NextFunction, Request, Response } from 'express';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import {
-  ApplicationAccessError, confirmApplicationAccess, permitsApplication,
+  ApplicationAccessError, confirmApplicationAccess, permitsApplication, type ApplicationAccessV1,
 } from '@pdlc/ui/application-access';
 import type { PdlcConfiguration, PdlcIdentity, WorkspaceDirectoryResponse } from '@open-design/contracts';
 import { pdlcAuthOrigin } from './pdlc-config.js';
@@ -13,7 +13,8 @@ import { trackerProjects, trackerProjectsOrigin, TrackerProjectsError } from './
 
 export interface PdlcPrincipal {
   identity: PdlcIdentity;
-  credential: { kind: 'browser'; sessionId: string } | { kind: 'pat'; scopes: readonly string[] };
+  credential: { kind: 'browser'; sessionId: string; applicationAccess: ApplicationAccessV1 }
+    | { kind: 'pat'; scopes: readonly string[] };
   expiresAt: number;
   /** Monotonic owner-proof deadline, bounded by Central Auth and JWT expiry. */
   deadline: number;
@@ -106,7 +107,7 @@ export function createPdlcVerifier(config: PdlcConfiguration, internalOrigin = p
     }
     return {
       identity: { subject, email: profile.email, displayName: profile.display_name },
-      credential: { kind: 'browser', sessionId: claims.sid },
+      credential: { kind: 'browser', sessionId: claims.sid, applicationAccess: access.decision },
       expiresAt, deadline: access.deadline,
     };
   };
@@ -363,7 +364,9 @@ export function installPdlcAuth(
         throw new PdlcAuthError(403, 'Cloud identity is not a PDLC identity');
       }
       if (req.path === '/api/pdlc/session' && req.method === 'GET') {
-        return res.json({ identity: value.identity, expiresAt: value.expiresAt });
+        res.setHeader('Cache-Control', 'no-store');
+        return res.json({ identity: value.identity, expiresAt: value.expiresAt,
+          ...(value.credential.kind === 'browser' ? { application_access: value.credential.applicationAccess } : {}) });
       }
       if (req.path === '/api/pdlc/inference/status' && req.method === 'GET') {
         return res.json(inferenceStatus ? await inferenceStatus() : { state: 'not_configured', model: null });

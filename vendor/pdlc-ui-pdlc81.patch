@@ -1,0 +1,87 @@
+diff --git a/src/auth/application-access-client.ts b/src/auth/application-access-client.ts
+index 3bca313..3e84491 100644
+--- a/src/auth/application-access-client.ts
++++ b/src/auth/application-access-client.ts
+@@ -174,21 +174,6 @@ export async function loadApplicationAccess(
+   tokenExpiresAt: number,
+   signal?: AbortSignal,
+ ): Promise<ConfirmedApplicationAccess> {
+-  let endpoint: URL;
+-  try {
+-    endpoint = new URL(issuer);
+-    if (
+-      !["https:", "http:"].includes(endpoint.protocol) ||
+-      endpoint.username ||
+-      endpoint.password ||
+-      endpoint.search ||
+-      endpoint.hash
+-    )
+-      throw new Error("invalid issuer");
+-    endpoint.pathname = "/auth/access";
+-  } catch {
+-    throw new ApplicationAccessError(503, "Не настроен источник доступа.");
+-  }
+   const startedAt = performance.now();
+   const controller = new AbortController();
+   const abort = () => controller.abort(signal?.reason);
+@@ -196,7 +181,7 @@ export async function loadApplicationAccess(
+   signal?.addEventListener("abort", abort, { once: true });
+   const timeout = setTimeout(() => controller.abort(), 5000);
+   try {
+-    const response = await fetch(endpoint.href, {
++    const response = await fetch("/api/pdlc/session", {
+       headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+       cache: "no-store",
+       credentials: "omit",
+@@ -260,7 +245,7 @@ export async function loadApplicationAccess(
+       wallAtReceipt = ownerWall + 1000 + (receivedAt - startedAt);
+     }
+     return confirmApplicationAccess(
+-      JSON.parse(new TextDecoder().decode(body)),
++      JSON.parse(new TextDecoder().decode(body)).application_access,
+       { issuer, subject, tokenExpiresAt, startedAt, receivedAt, wallAtReceipt },
+     );
+   } catch (error) {
+diff --git a/src/auth/application-access-runtime.js b/src/auth/application-access-runtime.js
+index ae25506..a3e45a0 100644
+--- a/src/auth/application-access-runtime.js
++++ b/src/auth/application-access-runtime.js
+@@ -114,20 +114,6 @@ export function browserTokenIdentity(token) {
+     }
+ }
+ export async function loadApplicationAccess(issuer, token, subject, tokenExpiresAt, signal) {
+-    let endpoint;
+-    try {
+-        endpoint = new URL(issuer);
+-        if (!["https:", "http:"].includes(endpoint.protocol) ||
+-            endpoint.username ||
+-            endpoint.password ||
+-            endpoint.search ||
+-            endpoint.hash)
+-            throw new Error("invalid issuer");
+-        endpoint.pathname = "/auth/access";
+-    }
+-    catch {
+-        throw new ApplicationAccessError(503, "Не настроен источник доступа.");
+-    }
+     const startedAt = performance.now();
+     const controller = new AbortController();
+     const abort = () => controller.abort(signal?.reason);
+@@ -136,7 +122,7 @@ export async function loadApplicationAccess(issuer, token, subject, tokenExpires
+     signal?.addEventListener("abort", abort, { once: true });
+     const timeout = setTimeout(() => controller.abort(), 5000);
+     try {
+-        const response = await fetch(endpoint.href, {
++        const response = await fetch("/api/pdlc/session", {
+             headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+             cache: "no-store",
+             credentials: "omit",
+@@ -189,7 +175,7 @@ export async function loadApplicationAccess(issuer, token, subject, tokenExpires
+                 throw new ApplicationAccessError(503, "Не удалось проверить время доступа.");
+             wallAtReceipt = ownerWall + 1000 + (receivedAt - startedAt);
+         }
+-        return confirmApplicationAccess(JSON.parse(new TextDecoder().decode(body)), { issuer, subject, tokenExpiresAt, startedAt, receivedAt, wallAtReceipt });
++        return confirmApplicationAccess(JSON.parse(new TextDecoder().decode(body)).application_access, { issuer, subject, tokenExpiresAt, startedAt, receivedAt, wallAtReceipt });
+     }
+     catch (error) {
+         if (error instanceof ApplicationAccessError)
