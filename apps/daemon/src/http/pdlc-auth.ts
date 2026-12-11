@@ -94,43 +94,15 @@ export function createPdlcVerifier(config: PdlcConfiguration, internalOrigin = p
     const subject = claims.sub;
     const expiresAt = claims.exp! * 1000;
     const startedAt = performance.now();
-    const decision = await ownerJson(authOrigin, '/auth/access', token);
-    const access = confirmApplicationAccess(decision, { issuer: config.issuer, subject,
-      startedAt, receivedAt: performance.now(), wallAtReceipt: Date.now(), tokenExpiresAt: expiresAt });
-    if (!permitsApplication(access, [config.applicationKey])) {
-      throw new PdlcAuthError(403, 'Нет доступа к OpenDesign.');
-    }
-    const response = await fetch(new URL('/auth/me', authOrigin), {
-      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json', 'Cache-Control': 'no-store' },
-      credentials: 'omit', redirect: 'error',
-      signal: AbortSignal.timeout(5000),
-    }).catch(() => { throw new PdlcAuthError(503, 'Central Auth недоступен.'); });
-    if (!response.ok) {
-      throw new PdlcAuthError([401, 403, 429].includes(response.status) ? response.status : 503,
-        'Не удалось подтвердить аккаунт PDLC.');
-    }
-    const reader = response.body?.getReader();
-    if (!reader) throw new PdlcAuthError(503, 'Пустой профиль PDLC.');
-    const chunks: Uint8Array[] = [];
-    let size = 0;
-    try {
-      for (;;) {
-        const part = await reader.read();
-        if (part.done) break;
-        size += part.value.byteLength;
-        if (size > 16384) throw new PdlcAuthError(503, 'Некорректный профиль PDLC.');
-        chunks.push(part.value);
-      }
-    } finally { await reader.cancel(); }
-    let profile;
-    try { profile = JSON.parse(Buffer.concat(chunks).toString('utf8')); }
-    catch { throw new PdlcAuthError(503, 'Некорректный профиль PDLC.'); }
+    const profile = await ownerJson(authOrigin, '/auth/me', token);
     if (profile.id !== subject || typeof profile.email !== 'string' ||
       typeof profile.display_name !== 'string' || !profile.display_name.trim()) {
       throw new PdlcAuthError(503, 'Профиль PDLC не соответствует проверенной identity.');
     }
-    if (access.deadline <= performance.now()) {
-      throw new PdlcAuthError(503, 'Подтверждение доступа истекло при загрузке профиля.');
+    const access = confirmApplicationAccess(profile.application_access, { issuer: config.issuer, subject,
+      startedAt, receivedAt: performance.now(), wallAtReceipt: Date.now(), tokenExpiresAt: expiresAt });
+    if (!permitsApplication(access, [config.applicationKey])) {
+      throw new PdlcAuthError(403, 'Нет доступа к OpenDesign.');
     }
     return {
       identity: { subject, email: profile.email, displayName: profile.display_name },
@@ -167,28 +139,29 @@ async function verifyPersonalToken(config: PdlcConfiguration, token: string, aut
 async function ownerJson(origin: string, path: string, token: string) {
   const url = new URL(path, origin);
   const response = await fetch(url, {
-    headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+    headers: { Authorization: `Bearer ${token}`, Accept: 'application/json', 'Cache-Control': 'no-store' },
     redirect: 'error', credentials: 'omit', signal: AbortSignal.timeout(5000),
   }).catch(() => { throw new PdlcAuthError(503, 'Central Auth недоступен.'); });
   if (!response.ok) {
     await response.body?.cancel();
-    throw new PdlcAuthError([401, 403, 429].includes(response.status) ? response.status : 503, 'PAT verification failed');
+    throw new PdlcAuthError([401, 403, 429].includes(response.status) ? response.status : 503,
+      'Не удалось подтвердить доступ через Central Auth.');
   }
   const reader = response.body?.getReader();
-  if (!reader) throw new PdlcAuthError(503, 'Empty introspection');
+  if (!reader) throw new PdlcAuthError(503, 'Empty owner response');
   const chunks: Uint8Array[] = [];
   let size = 0;
   try {
     for (;;) {
       const part = await reader.read(); if (part.done) break;
       size += part.value.byteLength;
-      if (size > 16384) throw new PdlcAuthError(503, 'Invalid introspection');
+      if (size > 16384) throw new PdlcAuthError(503, 'Invalid owner response');
       chunks.push(part.value);
     }
   } finally { await reader.cancel(); }
   let value;
   try { value = JSON.parse(Buffer.concat(chunks).toString('utf8')); }
-  catch { throw new PdlcAuthError(503, 'Invalid introspection'); }
+  catch { throw new PdlcAuthError(503, 'Invalid owner response'); }
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new PdlcAuthError(503, 'Invalid owner response');
   return value;
 }
