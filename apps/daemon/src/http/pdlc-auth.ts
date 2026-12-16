@@ -137,7 +137,7 @@ async function verifyPersonalToken(config: PdlcConfiguration, token: string, aut
     credential: { kind: 'pat', scopes: value.scopes }, expiresAt, deadline: access.deadline };
 }
 
-async function ownerJson(origin: string, path: string, token: string) {
+async function ownerJson(origin: string, path: string, token: string, maxBytes = 16384) {
   const url = new URL(path, origin);
   const response = await fetch(url, {
     headers: { Authorization: `Bearer ${token}`, Accept: 'application/json', 'Cache-Control': 'no-store' },
@@ -156,7 +156,7 @@ async function ownerJson(origin: string, path: string, token: string) {
     for (;;) {
       const part = await reader.read(); if (part.done) break;
       size += part.value.byteLength;
-      if (size > 16384) throw new PdlcAuthError(503, 'Invalid owner response');
+      if (size > maxBytes) throw new PdlcAuthError(503, 'Invalid owner response');
       chunks.push(part.value);
     }
   } finally { await reader.cancel(); }
@@ -368,6 +368,18 @@ export function installPdlcAuth(
         res.setHeader('Cache-Control', 'no-store');
         return res.json({ identity: value.identity, expiresAt: value.expiresAt,
           ...(value.credential.kind === 'browser' ? { application_access: value.credential.applicationAccess } : {}) });
+      }
+      if (req.path === '/api/pdlc/account/presentation' && req.method === 'GET') {
+        if (!token || value.credential.kind !== 'browser') throw new PdlcAuthError(403, 'Требуется сеанс браузера PDLC.');
+        const profile = await ownerJson(pdlcAuthOrigin(process.env.OD_PDLC_AUTH_INTERNAL_ORIGIN, config.issuer),
+          '/auth/v2/account/presentation', binding?.token ?? token, 98304);
+        const avatar = profile.avatar_png;
+        if (profile.id !== value.identity.subject || (avatar !== null &&
+          (typeof avatar !== 'string' || avatar.length > 93336 || !/^iVBORw0KGgo[A-Za-z0-9+/]+={0,2}$/.test(avatar)))) {
+          throw new PdlcAuthError(503, 'Не удалось проверить аватар аккаунта PDLC.');
+        }
+        res.setHeader('Cache-Control', 'no-store');
+        return res.json({ avatarPng: avatar });
       }
       if (req.path === '/api/pdlc/inference/status' && req.method === 'GET') {
         return res.json(inferenceStatus ? await inferenceStatus() : { state: 'not_configured', model: null });

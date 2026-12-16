@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render as renderView, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { beginSso, completeSso, endSso, restoreSso, SsoLoginRequiredError, type SsoSession } from '@pdlc/ui/sso';
+import { createBrandDocument } from '@pdlc/ui/branding';
 import { PdlcApp } from '../src/pdlc/PdlcApp';
 import { I18nProvider } from '../src/i18n';
 import type { ReactNode } from 'react';
@@ -43,6 +44,12 @@ describe('PDLC studio entry', () => {
       const url = String(input);
       if (url === '/api/pdlc/inference/status') return new Response('{"state":"ready","model":"studio-main"}');
       if (url === '/api/pdlc/projects') return new Response('{"projects":[]}');
+      if (url === '/api/pdlc/account/presentation') return new Response('{"avatarPng":"iVBORw0KGgo="}');
+      if (url === '/admin/branding') {
+        const { design, product_name, product_short_name } = createBrandDocument();
+        Object.assign(design.marks.common, { letters: 'PDLC', count: 4, background: '#1569d1' });
+        return new Response(JSON.stringify({ branding: { design, product_name, product_short_name } }));
+      }
       if (url === '/api/pdlc/session' && init?.method === 'POST') return new Response(JSON.stringify({
         identity: { subject: profileSubject, email: 'alice@example.test', displayName: 'Алиса' },
         expiresAt: Date.now() + 120_000,
@@ -82,18 +89,27 @@ describe('PDLC studio entry', () => {
     render(<PdlcApp />);
     await screen.findByTestId('studio-editor');
     expect(screen.getByTestId('studio-editor')).toHaveAttribute('data-platform-subject', 'alice');
-    expect(screen.getByRole('button', { name: 'Аккаунт PDLC' }).textContent).toBe('Алиса');
+    expect(await screen.findByRole('img', { name: 'Алиса' })).toBeTruthy();
     expect(beginSso).not.toHaveBeenCalled();
     expect(fetcher).toHaveBeenCalledWith('/api/pdlc/session', expect.objectContaining({
       method: 'POST', credentials: 'same-origin',
     }));
+  });
+
+  it('renders the published four-letter platform mark at shell size', async () => {
+    window.__OD_PDLC_CONFIG__!.brandingUrl = '/admin/branding';
+    render(<PdlcApp />);
+    const mark = await screen.findByRole('img', { name: 'Знак платформы' });
+    expect(mark.textContent).toBe('PDLC');
+    expect(mark).toHaveStyle({ width: '40px', height: '40px' });
+    expect(screen.getByRole('link', { name: 'OpenDesign' })).toHaveAttribute('href', '/');
   });
   it('does not mount private studio content or show a stored profile during restoration', async () => {
     let finish!: (value: SsoSession) => void;
     vi.mocked(restoreSso).mockReturnValue(new Promise((resolve) => { finish = resolve; }));
     render(<PdlcApp />);
     expect(screen.queryByTestId('studio-editor')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Аккаунт PDLC' }).textContent).toBe('Аккаунт');
+    expect(screen.queryByRole('img', { name: 'Алиса' })).toBeNull();
     await act(async () => { finish(session()); });
     await screen.findByTestId('studio-editor');
   });
@@ -183,7 +199,7 @@ describe('PDLC studio entry', () => {
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Выйти' }));
     await waitFor(() => expect(endSso).toHaveBeenCalledTimes(1));
     expect(screen.queryByTestId('studio-editor')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Аккаунт PDLC' }).textContent).toBe('Аккаунт');
+    expect(screen.queryByRole('img', { name: 'Алиса' })).toBeNull();
     expect(beginSso).not.toHaveBeenCalled();
   });
   it('consumes cross-document invalidation without publishing an echo or exposing a profile', async () => {
