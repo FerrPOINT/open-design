@@ -81,12 +81,12 @@ Central Auth выдаёт браузерный JWT с аудиторией `pdlc
 
 ## Поведение авторизации
 
-Access token хранится в памяти frontend. Daemon создаёт непрозрачную HttpOnly,
-SameSite=Lax cookie-привязку; при HTTPS используется Secure и префикс `__Host-`.
-Cookie name зависит от issuer и собственного origin, поскольку порты сами по
-себе не изолируют cookies. Привязка не является отдельной системой сессий:
-каждый защищённый запрос проверяется через JWKS и актуальный `/auth/me`
-Central Auth. После перезапуска привязка восстанавливается через PKCE.
+Access token хранится в памяти frontend. Daemon создаёт непрозрачную cookie
+привязки с `HttpOnly`, `SameSite=Lax` и путём установки. При HTTPS он задаёт
+`Secure` и использует префикс `__Secure-` для `/design`, `__Host-` для `/`.
+Имя cookie зависит от issuer, публичного origin и пути установки. Каждый
+защищённый запрос проверяется через JWKS и актуальный `/auth/me` Central Auth.
+После перезапуска привязка восстанавливается через PKCE.
 
 Проверка допуска интерфейсом запрашивает `GET /api/pdlc/session` на origin
 OpenDesign. Daemon проверяет пользователя и возвращает полученный от Central
