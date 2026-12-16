@@ -45,9 +45,14 @@ it('keeps the project proxy behind the studio gate and forwards each browser or 
   const boundary = installPdlcAuth(app,{issuer:'https://auth.example',clientId:'open-design',publicOrigin:'https://design.example',
     hostOrigin:null,catalogUrl:null,applicationKey:'open-design'},async token => {
     if (!['browser', 'pat'].includes(token)) throw new Error('Denied');
+    const now = Date.now();
+    const expiresAt = now + 60_000;
     return {identity:{subject:'alice',email:'alice@example.test',displayName:'Alice'},credential:token === 'pat'
-      ? {kind:'pat',scopes:['open-design:read']} : {kind:'browser',sessionId:'session'},
-      expiresAt:Date.now()+60000,deadline:performance.now()+60000};
+      ? {kind:'pat',scopes:['open-design:read']}
+      : {kind:'browser',sessionId:'session',applicationAccess:{
+        schema_version:1,issuer:'https://auth.example',subject:'alice',role:'user',applications:['open-design'],
+        revision:1,enforced:true,observed_at:new Date(now).toISOString(),expires_at:new Date(expiresAt).toISOString(),
+      }},expiresAt,deadline:performance.now()+60_000};
   });
   if (old === undefined) delete process.env.OD_PDLC_TRACKER_URL; else process.env.OD_PDLC_TRACKER_URL=old;
   const studio = app.listen(0,'127.0.0.1'); await once(studio,'listening');
