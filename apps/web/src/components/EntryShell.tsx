@@ -251,6 +251,7 @@ import {
 import { resolveByokModelPreference } from './byok/validation';
 import onboardingWelcomeStyles from './OnboardingWelcome.module.css';
 import { AmrActivationHintText } from './AmrActivationHintText';
+import { productPath } from '../product-path';
 
 // How long a cloud sign-in waits for the browser before offering to reopen it.
 const ACTIVATION_HINT_DELAY_MS = 5000;
@@ -3864,7 +3865,7 @@ function OnboardingView({
           </footer>
         </div>
         <div className="onboarding-cloud__art" aria-hidden="true">
-          <img src="/onboarding/onboarding-cloud-art.webp" alt="" />
+          <img src={productPath("/onboarding/onboarding-cloud-art.webp")} alt="" />
         </div>
       </section>
     );

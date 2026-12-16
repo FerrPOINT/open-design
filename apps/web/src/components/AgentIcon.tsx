@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { productPath } from '../product-path';
 
 interface Props {
   id: string;
@@ -66,7 +67,7 @@ export function AgentIcon({ id, size = 36, className }: Props) {
   const ext = ICON_EXT[assetId];
   if (ext) {
     if (ext === 'svg' && MONO_ICONS.has(assetId)) {
-      const src = `/agent-icons/${assetId}.svg`;
+      const src = productPath(`/agent-icons/${assetId}.svg`);
       const style: CSSProperties = {
         width: size,
         height: size,
@@ -83,7 +84,7 @@ export function AgentIcon({ id, size = 36, className }: Props) {
     }
     return (
       <img
-        src={`/agent-icons/${assetId}.${ext}`}
+        src={productPath(`/agent-icons/${assetId}.${ext}`)}
         alt=""
         width={size}
         height={size}

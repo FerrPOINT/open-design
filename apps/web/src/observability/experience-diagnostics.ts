@@ -3,6 +3,7 @@ import {
   parseClientExperienceDiagnostic,
   type ClientExperienceDiagnostic,
 } from '@open-design/contracts/analytics';
+import { productPath } from '../product-path';
 
 // Independent of PostHog initialization and its safety-consent bypass. The local
 // daemon is the consent authority. No text, URLs, stacks or content enter this bridge.
@@ -33,7 +34,7 @@ async function deliver(payload: ClientExperienceDiagnostic, attempt: number): Pr
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 5_000);
   try {
-    const response = await fetch('/api/observability/event', {
+    const response = await fetch(productPath('/api/observability/event'), {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ event: CLIENT_EXPERIENCE_DIAGNOSTIC_EVENT, properties: payload }),
       signal: controller.signal, keepalive: true,

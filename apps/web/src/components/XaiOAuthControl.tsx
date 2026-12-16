@@ -14,6 +14,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { productPath } from '../product-path';
 
 interface XaiAuthStatus {
   connected: boolean;
@@ -38,7 +39,7 @@ type Busy =
 
 async function fetchStatus(): Promise<XaiAuthStatus | null> {
   try {
-    const r = await fetch('/api/xai/auth/status', { credentials: 'same-origin' });
+    const r = await fetch(productPath('/api/xai/auth/status'), { credentials: 'same-origin' });
     if (!r.ok) return null;
     return (await r.json()) as XaiAuthStatus;
   } catch {
@@ -50,7 +51,7 @@ async function startOAuth(): Promise<
   { ok: true; response: StartResponse } | { ok: false; message: string }
 > {
   try {
-    const r = await fetch('/api/xai/oauth/start', {
+    const r = await fetch(productPath('/api/xai/oauth/start'), {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       credentials: 'same-origin',
@@ -75,7 +76,7 @@ async function startOAuth(): Promise<
 
 async function disconnectOAuth(): Promise<boolean> {
   try {
-    const r = await fetch('/api/xai/oauth/disconnect', {
+    const r = await fetch(productPath('/api/xai/oauth/disconnect'), {
       method: 'POST',
       credentials: 'same-origin',
     });
@@ -90,7 +91,7 @@ async function cancelInFlightOAuth(): Promise<void> {
   // self-close on its 30 min timeout; we don't surface a failure to
   // the user because Cancel is a UX affordance, not a critical action.
   try {
-    await fetch('/api/xai/oauth/cancel', {
+    await fetch(productPath('/api/xai/oauth/cancel'), {
       method: 'POST',
       credentials: 'same-origin',
     });
@@ -104,7 +105,7 @@ async function completeOAuthManual(
   code: string,
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   try {
-    const r = await fetch('/api/xai/oauth/complete', {
+    const r = await fetch(productPath('/api/xai/oauth/complete'), {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       credentials: 'same-origin',

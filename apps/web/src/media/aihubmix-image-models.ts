@@ -17,6 +17,7 @@
 // issuing its own request.
 import { useEffect, useMemo, useState } from 'react';
 import { IMAGE_MODELS, VIDEO_MODELS, AUDIO_MODELS_BY_KIND, type MediaModel } from './models';
+import { productPath } from '../product-path';
 
 type FetchedModel = { id: string; label: string };
 
@@ -43,7 +44,7 @@ export async function fetchAIHubMixModels(
   signal?: AbortSignal,
 ): Promise<MediaModel[]> {
   const res = await fetch(
-    `/api/media/providers/aihubmix/models?type=${type}`,
+    productPath(`/api/media/providers/aihubmix/models?type=${type}`),
     { signal },
   );
   if (!res.ok) throw new Error(`aihubmix ${type} catalog ${res.status}`);

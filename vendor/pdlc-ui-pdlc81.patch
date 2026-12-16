@@ -1,9 +1,11 @@
 diff --git a/src/auth/application-access-client.ts b/src/auth/application-access-client.ts
-index 3bca313..3e84491 100644
 --- a/src/auth/application-access-client.ts
 +++ b/src/auth/application-access-client.ts
-@@ -174,21 +174,6 @@ export async function loadApplicationAccess(
+@@ -172,23 +172,9 @@
+   token: string,
+   subject: string,
    tokenExpiresAt: number,
++  sessionEndpoint: string,
    signal?: AbortSignal,
  ): Promise<ConfirmedApplicationAccess> {
 -  let endpoint: URL;
@@ -24,16 +26,20 @@ index 3bca313..3e84491 100644
    const startedAt = performance.now();
    const controller = new AbortController();
    const abort = () => controller.abort(signal?.reason);
-@@ -196,7 +181,7 @@ export async function loadApplicationAccess(
+@@ -196,7 +182,11 @@
    signal?.addEventListener("abort", abort, { once: true });
    const timeout = setTimeout(() => controller.abort(), 5000);
    try {
 -    const response = await fetch(endpoint.href, {
-+    const response = await fetch("/api/pdlc/session", {
++    const url = new URL(sessionEndpoint, window.location.origin);
++    if (url.origin !== window.location.origin || url.pathname !== sessionEndpoint) {
++      throw new ApplicationAccessError(503, "Не настроен источник доступа.");
++    }
++    const response = await fetch(url.pathname, {
        headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
        cache: "no-store",
        credentials: "omit",
-@@ -260,7 +245,7 @@ export async function loadApplicationAccess(
+@@ -260,7 +250,7 @@
        wallAtReceipt = ownerWall + 1000 + (receivedAt - startedAt);
      }
      return confirmApplicationAccess(
@@ -42,14 +48,23 @@ index 3bca313..3e84491 100644
        { issuer, subject, tokenExpiresAt, startedAt, receivedAt, wallAtReceipt },
      );
    } catch (error) {
+diff --git a/src/auth/application-access-runtime.d.ts b/src/auth/application-access-runtime.d.ts
+--- a/src/auth/application-access-runtime.d.ts
++++ b/src/auth/application-access-runtime.d.ts
+@@ -35,4 +35,4 @@
+     subject: string;
+     expiresAt: number;
+ } | null;
+-export declare function loadApplicationAccess(issuer: string, token: string, subject: string, tokenExpiresAt: number, signal?: AbortSignal): Promise<ConfirmedApplicationAccess>;
++export declare function loadApplicationAccess(issuer: string, token: string, subject: string, tokenExpiresAt: number, sessionEndpoint: string, signal?: AbortSignal): Promise<ConfirmedApplicationAccess>;
 diff --git a/src/auth/application-access-runtime.js b/src/auth/application-access-runtime.js
-index ae25506..a3e45a0 100644
 --- a/src/auth/application-access-runtime.js
 +++ b/src/auth/application-access-runtime.js
-@@ -114,20 +114,6 @@ export function browserTokenIdentity(token) {
+@@ -113,21 +113,7 @@
+         return null;
      }
  }
- export async function loadApplicationAccess(issuer, token, subject, tokenExpiresAt, signal) {
+-export async function loadApplicationAccess(issuer, token, subject, tokenExpiresAt, signal) {
 -    let endpoint;
 -    try {
 -        endpoint = new URL(issuer);
@@ -64,19 +79,24 @@ index ae25506..a3e45a0 100644
 -    catch {
 -        throw new ApplicationAccessError(503, "Не настроен источник доступа.");
 -    }
++export async function loadApplicationAccess(issuer, token, subject, tokenExpiresAt, sessionEndpoint, signal) {
      const startedAt = performance.now();
      const controller = new AbortController();
      const abort = () => controller.abort(signal?.reason);
-@@ -136,7 +122,7 @@ export async function loadApplicationAccess(issuer, token, subject, tokenExpires
+@@ -136,7 +122,11 @@
      signal?.addEventListener("abort", abort, { once: true });
      const timeout = setTimeout(() => controller.abort(), 5000);
      try {
 -        const response = await fetch(endpoint.href, {
-+        const response = await fetch("/api/pdlc/session", {
++        const url = new URL(sessionEndpoint, window.location.origin);
++        if (url.origin !== window.location.origin || url.pathname !== sessionEndpoint) {
++          throw new ApplicationAccessError(503, "Не настроен источник доступа.");
++        }
++        const response = await fetch(url.pathname, {
              headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
              cache: "no-store",
              credentials: "omit",
-@@ -189,7 +175,7 @@ export async function loadApplicationAccess(issuer, token, subject, tokenExpires
+@@ -189,7 +179,7 @@
                  throw new ApplicationAccessError(503, "Не удалось проверить время доступа.");
              wallAtReceipt = ownerWall + 1000 + (receivedAt - startedAt);
          }
@@ -85,3 +105,94 @@ index ae25506..a3e45a0 100644
      }
      catch (error) {
          if (error instanceof ApplicationAccessError)
+diff --git a/src/auth/application-access.tsx b/src/auth/application-access.tsx
+--- a/src/auth/application-access.tsx
++++ b/src/auth/application-access.tsx
+@@ -77,12 +77,14 @@
+   children,
+   onBoundaryChange,
+   onSessionExpired,
++  sessionEndpoint,
+ }: {
+   issuer: string;
+   token: string | null;
+   children: ReactNode;
+   onBoundaryChange?: () => void;
+   onSessionExpired?: () => void;
++  sessionEndpoint: string;
+ }) {
+   const identity = useMemo(
+     () => (token ? browserTokenIdentity(token) : null),
+@@ -166,6 +168,7 @@
+           token,
+           identity.subject,
+           identity.expiresAt,
++          sessionEndpoint,
+           controller.signal,
+         );
+         if (!active) return;
+@@ -275,7 +278,7 @@
+       window.removeEventListener("pageshow", restored);
+       document.removeEventListener("visibilitychange", visible);
+     };
+-  }, [issuer, token, identity, scope, nonce, setState]);
++  }, [issuer, token, identity, scope, nonce, sessionEndpoint, setState]);
+   const fresh = useAccessFreshness(state.access?.deadline);
+   const access =
+     state.scope === scope && token && identity && state.access && fresh
+diff --git a/src/auth/sso.ts b/src/auth/sso.ts
+--- a/src/auth/sso.ts
++++ b/src/auth/sso.ts
+@@ -6,6 +6,7 @@
+   clientId: string
+   /** Writer cutover is opt-in; both transaction formats are always readable. */
+   namespace?: 'sdlc' | 'pdlc'
++  callbackPath?: string
+ }
+ 
+ interface Transaction {
+@@ -40,8 +41,13 @@
+   return value
+ }
+ 
+-function callbackUrl(): string {
+-  return `${window.location.origin}/sso/callback`
++function callbackUrl(config: SsoConfig): string {
++  const path = config.callbackPath ?? '/sso/callback'
++  const url = new URL(path, window.location.origin)
++  if (url.origin !== window.location.origin || url.pathname !== path || url.search || url.hash) {
++    throw new Error('Expected a same-origin SSO callback path')
++  }
++  return url.href
+ }
+ 
+ function canonicalizeLoopback(config: SsoConfig, returnTo: string): boolean {
+@@ -79,7 +85,7 @@
+   }
+   const url = new URL(`${issuer}/oidc/authorize`)
+   url.search = new URLSearchParams({
+-    response_type: 'code', client_id: config.clientId, redirect_uri: callbackUrl(),
++    response_type: 'code', client_id: config.clientId, redirect_uri: callbackUrl(config),
+     scope: 'openid email profile', state: transaction.state, nonce: transaction.nonce,
+     code_challenge: challenge, code_challenge_method: 'S256',
+   }).toString()
+@@ -176,7 +182,7 @@
+     method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+     body: new URLSearchParams({
+       grant_type: 'authorization_code', client_id: config.clientId,
+-      redirect_uri: callbackUrl(), code, code_verifier: transaction.verifier,
++      redirect_uri: callbackUrl(config), code, code_verifier: transaction.verifier,
+     }),
+   })
+   if (!response.ok) throw new Error('Central Auth отклонил вход. Повторите попытку.')
+@@ -231,8 +237,8 @@
+ }
+ 
+ /** Callback iframe relays only the one-use code/state; it never receives a token. */
+-export function relaySsoCallback(namespace: 'sdlc' | 'pdlc' = 'sdlc'): boolean {
+-  if (window.parent === window || window.location.pathname !== '/sso/callback') return false
++export function relaySsoCallback(namespace: 'sdlc' | 'pdlc' = 'sdlc', callbackPath = '/sso/callback'): boolean {
++  if (window.parent === window || window.location.pathname !== callbackPath) return false
+   const params = new URLSearchParams(window.location.search)
+   const state = params.get('state')
+   if (!state) return false

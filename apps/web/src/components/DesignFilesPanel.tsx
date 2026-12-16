@@ -40,6 +40,7 @@ import { BuildPreviewToggle } from './design-files/BuildPreviewToggle';
 import { DesignFilesBuildingState } from './design-files/DesignFilesBuildingState';
 import { selectBuildPreviewHtmlEntry } from './auto-open-file';
 import type { RunProgressStep } from '../runtime/run-progress';
+import { productPath } from '../product-path';
 
 type TranslateFn = (key: keyof Dict, vars?: Record<string, string | number>) => string;
 
@@ -1302,7 +1303,7 @@ export function DesignFilesPanel({
     const fileList = [...selected];
     if (fileList.length === 0) return;
     try {
-      const resp = await fetch(`/api/projects/${encodeURIComponent(projectId)}/archive/batch`, {
+      const resp = await fetch(productPath(`/api/projects/${encodeURIComponent(projectId)}/archive/batch`), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

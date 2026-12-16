@@ -1,4 +1,5 @@
 import type { WorkspaceCollabContext } from '@open-design/contracts';
+import { productPath } from '../product-path';
 
 /**
  * The complete workspace identity carried by workspace-aware web requests.
@@ -25,9 +26,10 @@ export function workspaceProjectHeaders(context: WorkspaceCollabContext): Header
  * freshly verifies both values before serving Workspace-owned bytes.
  */
 export function workspaceResourceUrl(
-  path: string,
+  localPath: string,
   context: WorkspaceCollabContext | null | undefined,
 ): string {
+  const path = productPath(localPath);
   if (!context) return path;
   const separator = path.includes('?') ? '&' : '?';
   return `${path}${separator}workspaceId=${encodeURIComponent(context.workspaceId)}`

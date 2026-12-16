@@ -4,6 +4,7 @@ import { currentWorkspaceAccountGeneration, workspaceAccountScopedCacheKey, work
 import { AMR_LOGIN_STATUS_EVENT } from '../amrLoginPolling';
 import { PROJECT_SHARE_HISTORY_CHANGED_EVENT } from './share-publication-events';
 import { isPdlcMode } from '../../pdlc/config';
+import { productPath } from '../../product-path';
 
 export function isProjectShareHistory(value: unknown, projectId: string): value is ProjectShareHistoryResponse {
   if (!value || typeof value !== 'object') return false;
@@ -40,7 +41,7 @@ export function useProjectShareHistoryState(projectId: string | undefined, conte
       void (async () => {
         let value: unknown;
         try {
-          const response = await fetch(`/api/projects/${encodeURIComponent(projectId)}/share-state`, {
+          const response = await fetch(productPath(`/api/projects/${encodeURIComponent(projectId)}/share-state`), {
             cache: 'no-store', signal: controller?.signal,
             ...(context ? { headers: workspaceProjectHeaders(context) } : {}),
           });

@@ -134,6 +134,7 @@ import {
 } from '../analytics/workspace';
 import { WorkbenchCampaignBadge } from './WorkbenchCampaignBadge';
 import { workspaceChromeAccountActionsHost } from './workspaceChromeActions';
+import { productPath } from '../product-path';
 
 /** Gap the account menu keeps from the rail card's top edge — the same inset
  *  its left/right edges already hold (10px card padding + the card's 1px
@@ -2238,7 +2239,7 @@ export function EntryNavRail({
       const cacheKey = `workspace-directory:${workspaceIdentityCacheKey(read.context)}`;
       if (options.force) evictCoalescedGet(cacheKey);
       const readDirectory = async () => {
-        const response = await fetch('/api/workspace/directory', { cache: 'no-store' });
+        const response = await fetch(productPath('/api/workspace/directory'), { cache: 'no-store' });
         if (!response.ok) throw new Error(`directory ${response.status}`);
         const body = (await response.json()) as WorkspaceDirectoryResponse;
         return body.items ?? [];
@@ -2282,7 +2283,7 @@ export function EntryNavRail({
     });
     setWorkspaceSwitchingId(workspaceId);
     try {
-      const response = await fetch('/api/workspace/active', {
+      const response = await fetch(productPath('/api/workspace/active'), {
         method: 'PUT',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({

@@ -28,8 +28,11 @@ import { useI18n } from '../i18n';
 import { TrackerProjectPicker } from './TrackerProjectPicker';
 import { setTrackerProject } from './tracker-context';
 import { InferenceAccess } from './InferenceAccess';
+import { localProductPath, productBasePath, productPath } from '../product-path';
 
 const boundaryKey = 'open-design:pdlc-session-boundary';
+const sessionEndpoint = productPath('/api/pdlc/session');
+const callbackPath = productPath('/sso/callback');
 const labels = createInstance();
 void labels.init({ lng: 'ru', fallbackLng: 'ru', resources: {
   en: { translation: pdlcLocales.en }, ru: { translation: pdlcLocales.ru },
@@ -40,7 +43,7 @@ class SessionError extends Error {
 }
 
 async function bindSession(token: string): Promise<PdlcSessionResponse> {
-  const response = await fetch('/api/pdlc/session', {
+  const response = await fetch(sessionEndpoint, {
     method: 'POST', headers: { Authorization: `Bearer ${token}` },
     cache: 'no-store', credentials: 'same-origin', redirect: 'error',
   });
@@ -49,8 +52,8 @@ async function bindSession(token: string): Promise<PdlcSessionResponse> {
 }
 
 function returnPath() {
-  return ['/login', '/sso/callback'].includes(window.location.pathname)
-    ? '/' : window.location.pathname + window.location.search + window.location.hash;
+  return [productPath('/login'), callbackPath].includes(window.location.pathname)
+    ? productPath('/') : window.location.pathname + window.location.search + window.location.hash;
 }
 
 function platformRouter(): Navigator {
@@ -71,7 +74,7 @@ export function PdlcApp() {
   const [error, setError] = useState(false);
   const load = useCallback(() => {
     setError(false);
-    void fetch('/api/pdlc/config', { cache: 'no-store', redirect: 'error' }).then(async (response) => {
+    void fetch(productPath('/api/pdlc/config'), { cache: 'no-store', redirect: 'error' }).then(async (response) => {
       if (!response.ok) throw new Error('Configuration unavailable');
       const value = await response.json() as PdlcConfiguration | null;
       window.__OD_PDLC_CONFIG__ = value;
@@ -81,9 +84,11 @@ export function PdlcApp() {
   }, []);
   useEffect(() => { if (configuration === undefined) load(); }, [configuration, load]);
   if (configuration === null) return <App />;
+  const incorrectMount = configuration && (configuration.basePath ?? '') !== productBasePath;
   return <I18nextProvider i18n={labels}><ThemeProvider>
     <PlatformProvider configUrl={configuration?.brandingUrl ?? null} serviceName="OpenDesign">
-    {error ? <ErrorState message="Не удалось загрузить конфигурацию OpenDesign." onRetry={load} />
+    {incorrectMount ? <ErrorState message="Адрес сборки OpenDesign не совпадает с адресом установки." />
+      : error ? <ErrorState message="Не удалось загрузить конфигурацию OpenDesign." onRetry={load} />
       : configuration === undefined ? <LoadingState /> : <PlatformStudio config={configuration} />}
     </PlatformProvider>
   </ThemeProvider></I18nextProvider>;
@@ -93,7 +98,7 @@ function PlatformStudio({ config }: { config: PdlcConfiguration }) {
   const { locale } = useI18n();
   const accountLabel = locale === 'ru' ? 'Аккаунт PDLC' : 'PDLC account';
   const accountText = locale === 'ru' ? 'Аккаунт' : 'Account';
-  const sso = useMemo<SsoConfig>(() => ({ issuer: config.issuer, clientId: config.clientId, namespace: 'pdlc' }), [config]);
+  const sso = useMemo<SsoConfig>(() => ({ issuer: config.issuer, clientId: config.clientId, namespace: 'pdlc', callbackPath }), [config]);
   const [phase, setPhase] = useState<'loading' | 'ready' | 'login' | 'error'>('loading');
   const [error, setError] = useState<string | null>(null);
   const [nonce, setNonce] = useState(0);
@@ -172,8 +177,8 @@ function PlatformStudio({ config }: { config: PdlcConfiguration }) {
     async function restore() {
       if (!active || attempt !== generation.current) return;
       try {
-        const callback = window.location.pathname === '/sso/callback';
-        if (callback && relaySsoCallback('pdlc')) return;
+        const callback = window.location.pathname === callbackPath;
+        if (callback && relaySsoCallback('pdlc', callbackPath)) return;
         const session = callback ? await completeSso(sso) : await restoreSso(sso, returnPath());
         if (!active || attempt !== generation.current) return;
         const bound = await bindSession(session.accessToken);
@@ -191,7 +196,7 @@ function PlatformStudio({ config }: { config: PdlcConfiguration }) {
         });
         if (callback) {
           if (finishPlatformLogin(config.hostOrigin ?? undefined)) return;
-          window.history.replaceState(window.history.state, '', session.returnTo);
+          window.history.replaceState(window.history.state, '', productPath(session.returnTo));
           window.dispatchEvent(new PopStateEvent('popstate'));
         }
         setPhase('ready'); setError(null);
@@ -227,7 +232,7 @@ function PlatformStudio({ config }: { config: PdlcConfiguration }) {
     getPlatformProduct()?.readiness({ ready: false, error: null });
     publishBoundary('logout');
     try {
-      await fetch('/api/pdlc/logout', { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(5000) });
+      await fetch(productPath('/api/pdlc/logout'), { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(5000) });
     } catch {
       // Central Auth owns revocation. A local outage must not trap the user in
       // the shared session; every retained binding still checks that owner.
@@ -235,9 +240,9 @@ function PlatformStudio({ config }: { config: PdlcConfiguration }) {
     try { endSso(sso); }
     catch { setEnding(false); setError('Не удалось открыть выход PDLC. Повторите попытку.'); }
   };
-  return <Router location={window.location.pathname + window.location.search + window.location.hash} navigator={navigator}>
+  return <Router location={localProductPath(window.location.pathname) + window.location.search + window.location.hash} navigator={navigator}>
     <ApplicationAccessProvider issuer={config.issuer} token={phase === 'ready' ? token : null}
-      onSessionExpired={signedOut}>
+      sessionEndpoint={sessionEndpoint} onSessionExpired={signedOut}>
     <PlatformServicesProvider catalogUrl={config.catalogUrl}>
       <div className="pdlc-studio-shell" data-testid="pdlc-opendesign">
         <PlatformHeader currentServiceKey={config.applicationKey}

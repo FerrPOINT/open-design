@@ -1,3 +1,4 @@
+import { productPath } from '../../../product-path';
 // Wordmark rendered by a WebGL fragment shader: a diagonal band sweeps across
 // and assembles the OpenDesign logo (mark + wordmark, sampled from an SVG)
 // out of a dense spray of tiny coloured blocks, then rests as the solid logo
@@ -182,7 +183,7 @@ const BASE: [number, number, number] = [0.184, 0.471, 0.114]; // #2F781D
 // The resting artwork: the real logo SVG (paths filled #202020, matching the
 // app's near-black text tone); its alpha channel is the glyph mask the shader
 // samples. Same 1705:291 aspect as the host box.
-const LOGO_SRC = '/logo-scan.svg';
+const LOGO_SRC = productPath('/logo-scan.svg');
 
 let logoImgPromise: Promise<HTMLImageElement> | null = null;
 function loadLogo(): Promise<HTMLImageElement> {

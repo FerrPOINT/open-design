@@ -20,6 +20,7 @@ import {
 import { pinFirstSessionForCapture } from './identity';
 import { registerChatReplaySessionSource } from '../observability/chat-context';
 import { coalescedGet } from '../lib/coalesced-get';
+import { productPath } from '../product-path';
 
 interface AnalyticsContext {
   anonymousId: string;
@@ -197,7 +198,7 @@ function fetchAnalyticsConfigShared(): Promise<AnalyticsConfigResponse | null> {
   return coalescedGet(
     'analytics-config',
     async () => {
-      const res = await fetch('/api/analytics/config');
+      const res = await fetch(productPath('/api/analytics/config'));
       if (!res.ok) return null;
       return (await res.json()) as AnalyticsConfigResponse;
     },

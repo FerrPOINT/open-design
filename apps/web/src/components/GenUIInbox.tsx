@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { WorkspaceCollabContext } from '@open-design/contracts';
 import { workspaceProjectHeaders } from '../collab/workspace-identity';
+import { productPath } from '../product-path';
 
 interface SurfaceRow {
   id: string;
@@ -124,7 +125,7 @@ async function defaultFetchSurfaces(
   workspaceContext?: WorkspaceCollabContext | null,
 ): Promise<SurfaceRow[]> {
   const resp = await fetch(
-    `/api/projects/${encodeURIComponent(projectId)}/genui`,
+    productPath(`/api/projects/${encodeURIComponent(projectId)}/genui`),
     workspaceContext ? { headers: workspaceProjectHeaders(workspaceContext) } : undefined,
   );
   if (!resp.ok) return [];
@@ -138,7 +139,7 @@ async function defaultRevokeSurface(
   workspaceContext?: WorkspaceCollabContext | null,
 ): Promise<void> {
   const resp = await fetch(
-    `/api/projects/${encodeURIComponent(projectId)}/genui/${encodeURIComponent(surfaceId)}/revoke`,
+    productPath(`/api/projects/${encodeURIComponent(projectId)}/genui/${encodeURIComponent(surfaceId)}/revoke`),
     {
       method: 'POST',
       ...(workspaceContext ? { headers: workspaceProjectHeaders(workspaceContext) } : {}),

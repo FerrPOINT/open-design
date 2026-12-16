@@ -19,6 +19,7 @@ import {
   workspaceIdentityCacheKey,
   workspaceProjectHeaders,
 } from '../collab/workspace-identity';
+import { productPath } from '../product-path';
 
 const DESIGN_MD = 'DESIGN.md';
 
@@ -130,7 +131,7 @@ export function useDesignMdState(
         }
 
         const designResp = await fetch(
-          `/api/projects/${projectIdEnc}/files/${encodeURIComponent(DESIGN_MD)}`,
+          productPath(`/api/projects/${projectIdEnc}/files/${encodeURIComponent(DESIGN_MD)}`),
           {
             signal,
             ...(workspaceContext

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { I18nProvider } from '../src/i18n';
 import { AnalyticsProvider } from '../src/analytics/provider';
+import { productPath } from '../src/product-path';
 import '@excalidraw/excalidraw/index.css';
 import '../src/index.css';
 import '../src/styles/home/index.css';
@@ -17,8 +18,8 @@ import '../src/components/OnboardingWelcome.module.css';
 export const metadata: Metadata = {
   title: 'OpenDesign',
   icons: {
-    icon: '/app-icon.png',
-    apple: '/app-icon.png',
+    icon: productPath('/app-icon.png'),
+    apple: productPath('/app-icon.png'),
   },
 };
 
@@ -47,7 +48,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         {/* Runtime mode and the canonical Base theme are resolved before paint. */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
-        <script src="/api/pdlc/bootstrap.js" />
+        <script src={productPath('/api/pdlc/bootstrap.js')} />
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: intentional theme-init inline script to prevent FOUC */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>

@@ -10,6 +10,7 @@ import {
   type OnboardingProfile,
 } from '../state/onboarding-profile';
 import { trackAmrEntryClick } from './events';
+import { productPath } from '../product-path';
 
 type Track = (
   event: string,
@@ -312,7 +313,7 @@ async function mirrorAmrEntryToAmrAnalytics(
   if (typeof fetch !== 'function') return;
   const sourcePageName = ENTRY_PAGE_BY_SOURCE[attribution.sourceDetail];
   try {
-    await fetch('/api/integrations/vela/analytics-entry', {
+    await fetch(productPath('/api/integrations/vela/analytics-entry'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -353,7 +354,7 @@ async function mirrorAmrOnboardingProfileToAmrAnalytics(
 ): Promise<void> {
   if (typeof fetch !== 'function') return;
   try {
-    await fetch('/api/integrations/vela/analytics-profile', {
+    await fetch(productPath('/api/integrations/vela/analytics-profile'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

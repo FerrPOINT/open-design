@@ -7,6 +7,7 @@ import {
   workspaceIdentityCacheKey,
   workspaceProjectHeaders,
 } from './workspace-identity';
+import { productPath } from '../product-path';
 
 export const TEAM_MEMBERS_POLL_MS = 15_000;
 export const TEAM_MEMBERS_SSE_FLOOR_MS = 60_000;
@@ -162,7 +163,7 @@ export class TeamMembersIdentityStore {
 
   private async performLoad(requestEpoch: number): Promise<void> {
     try {
-      const res = await fetch('/api/workspace/members', {
+      const res = await fetch(productPath('/api/workspace/members'), {
         headers: workspaceProjectHeaders(this.context),
       });
       if (!res.ok) throw new Error(`members ${res.status}`);

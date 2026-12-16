@@ -5909,6 +5909,7 @@ export function registerProjectArtifactRoutes(app: Express, ctx: RegisterProject
 }
 
 export interface RegisterProjectFileRoutesDeps extends RouteDeps<'db' | 'http' | 'paths' | 'uploads' | 'node' | 'projectStore' | 'projectFiles' | 'documents' | 'artifacts' | 'projectPreviewScopes'> {
+  publicBasePath?: string;
   isProjectEditingBusy?: (projectId: string) => boolean;
   publicFileMutations?: PublicFileMutations;
   stopPublicFilesBeforeDelete?: CommentFileDeletion;
@@ -5922,6 +5923,7 @@ export interface RegisterProjectFileRoutesDeps extends RouteDeps<'db' | 'http' |
 
 export function registerProjectFileRoutes(app: Express, ctx: RegisterProjectFileRoutesDeps) {
   const { db } = ctx;
+  const publicBasePath = ctx.publicBasePath ?? '';
   const { sendApiError, sendMulterError } = ctx.http;
   // The design-token suggestion route reads the design-system roots to resolve
   // a project's tokens, so this scope needs them alongside PROJECTS_DIR.
@@ -6490,10 +6492,9 @@ export function registerProjectFileRoutes(app: Express, ctx: RegisterProjectFile
     const dirSuffix = ownerDir === '.'
       ? ''
       : `${encodeProjectPathForUrl(ownerDir)}/`;
-    const baseTag = `<base href="/api/projects/${encodeURIComponent(projectId)}`
-      + `/preview/${encodeURIComponent(scope)}/${dirSuffix}" data-od-project-preview-base>`;
-    const baseHref = `/api/projects/${encodeURIComponent(projectId)}`
+    const baseHref = `${publicBasePath}/api/projects/${encodeURIComponent(projectId)}`
       + `/preview/${encodeURIComponent(scope)}/${dirSuffix}`;
+    const baseTag = `<base href="${baseHref}" data-od-project-preview-base>`;
     const bridge = buildPreviewBaseHrefBridge({ href: baseHref, expiresAt });
     // Same structural rule as the bridge injectors above: a `<head>` inside a
     // script string is text, not this document's head.
@@ -6539,7 +6540,7 @@ export function registerProjectFileRoutes(app: Express, ctx: RegisterProjectFile
       if (!resolved || resolved === '..' || resolved.startsWith('../') || path.posix.isAbsolute(resolved)) {
         return ref;
       }
-      const scoped = `/api/projects/${encodeURIComponent(projectId)}/raw/`
+      const scoped = `${publicBasePath}/api/projects/${encodeURIComponent(projectId)}/raw/`
         + `${encodeProjectPathForUrl(resolved)}?${scopeQuery}`;
       if (!suffix) return scoped;
       if (suffix.startsWith('#')) return `${scoped}${suffix}`;
@@ -7150,7 +7151,7 @@ export function registerProjectFileRoutes(app: Express, ctx: RegisterProjectFile
         projectId,
         relPath,
         project?.metadata,
-        undefined,
+        res.locals.pdlc ? () => setProjectPreviewHeaders(res) : undefined,
         skipHtmlPreviewBridge ? undefined : async (file) => {
           const transformed = await maybeResolveVitePreviewHtml({
             file,
@@ -7244,6 +7245,9 @@ export function registerProjectFileRoutes(app: Express, ctx: RegisterProjectFile
   // decides when to route a preview here (see file-viewer-render-mode.ts).
   app.get(/^\/api\/projects\/([^/]+)\/powered\/(.+)$/u, async (req, res) => {
     try {
+      if (res.locals.pdlc && res.locals.projectPoweredPreview !== true) {
+        return sendApiError(res, 403, 'FORBIDDEN', 'powered previews require an isolated origin');
+      }
       const params = req.params as unknown as { 0?: string; 1?: string };
       const projectId = String(params[0] ?? '');
       const relPath = String(params[1] ?? '');

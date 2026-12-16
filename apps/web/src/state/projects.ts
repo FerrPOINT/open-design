@@ -69,6 +69,7 @@ import type {
 } from '../types';
 import { removeDesignBrowserProjectCache } from '../components/design-browser-storage';
 import { boundedRequestErrorCode } from '../analytics/workspace';
+import { productPath } from '../product-path';
 
 export type { PluginInstallOutcome } from '@open-design/contracts';
 export type { PluginShareAction } from '@open-design/contracts';
@@ -228,7 +229,7 @@ export async function moveWorkspaceProject(input: {
   const context = input.workspaceContext;
   if (!context) throw new Error('Workspace context is required');
   const resp = await fetch(
-    `/api/workspaces/${encodeURIComponent(context.workspaceId)}/projects/${encodeURIComponent(input.projectId)}/move`,
+    productPath(`/api/workspaces/${encodeURIComponent(context.workspaceId)}/projects/${encodeURIComponent(input.projectId)}/move`),
     {
       method: 'POST',
       headers: {
@@ -318,7 +319,7 @@ export async function listProjects(options?: {
   try {
     const query = trackerProjectQuery();
     return await coalescedGet(`local-projects${query}`, async () => {
-      const resp = await fetch(`/api/projects${query}`);
+      const resp = await fetch(productPath(`/api/projects${query}`));
       // Throw inside the coalesced run so a failed read is not cached — the next
       // caller/poll retries immediately (see coalesced-get.ts).
       if (!resp.ok) throw new Error(`projects ${resp.status}`);
@@ -342,7 +343,7 @@ export async function listWorkspaceProjectSummaries(options: {
   try {
     return await coalescedGet(key, async () => {
       const resp = await fetch(
-        `/api/workspaces/${encodeURIComponent(context.workspaceId)}/projects?view=${encodeURIComponent(workspaceView)}`,
+        productPath(`/api/workspaces/${encodeURIComponent(context.workspaceId)}/projects?view=${encodeURIComponent(workspaceView)}`),
         { headers: workspaceProjectHeaders(context) },
       );
       if (!resp.ok) throw new Error(`projects ${resp.status}`);
@@ -361,7 +362,7 @@ export async function getProject(
 ): Promise<Project | null> {
   try {
     const resp = await fetch(
-      `/api/projects/${encodeURIComponent(id)}`,
+      productPath(`/api/projects/${encodeURIComponent(id)}`),
       workspaceContext
         ? { headers: workspaceProjectHeaders(workspaceContext) }
         : undefined,
@@ -422,7 +423,7 @@ export async function bootstrapProjectRoute(
   const result = await coalescedGet(key, async (): Promise<ProjectRouteBootstrapResult> => {
     try {
       const scopeResponse = await fetch(
-        `/api/projects/${encodeURIComponent(projectId)}/workspace-scope`,
+        productPath(`/api/projects/${encodeURIComponent(projectId)}/workspace-scope`),
         {
           cache: 'no-store',
           ...(suppliedContext
@@ -465,7 +466,7 @@ export async function bootstrapProjectRoute(
         // seed. This also ensures an already-known Team route never completes
         // with headerless scope as its last authorization request.
         const exactScopeResponse = await fetch(
-          `/api/projects/${encodeURIComponent(projectId)}/workspace-scope`,
+          productPath(`/api/projects/${encodeURIComponent(projectId)}/workspace-scope`),
           {
             cache: 'no-store',
             headers: workspaceProjectHeaders(context),
@@ -491,7 +492,7 @@ export async function bootstrapProjectRoute(
         context = exactContext;
       }
       const projectResponse = await fetch(
-        `/api/projects/${encodeURIComponent(projectId)}`,
+        productPath(`/api/projects/${encodeURIComponent(projectId)}`),
         {
           cache: 'no-store',
           ...(context ? { headers: workspaceProjectHeaders(context) } : {}),
@@ -571,7 +572,7 @@ export async function bootstrapFirstOpenTeamProjectRoute(
   let bootstrapResponse: CollabProjectBootstrapResponse;
   try {
     const response = await fetch(
-      `/api/projects/${encodeURIComponent(projectId)}/collab/bootstrap`,
+      productPath(`/api/projects/${encodeURIComponent(projectId)}/collab/bootstrap`),
       {
         method: 'PUT',
         cache: 'no-store',
@@ -636,7 +637,7 @@ export async function getProjectDetail(
     // real on-disk directory instead of a path that fails existence checks.
     const query = opts?.ensureDir ? '?ensureDir=1' : '';
     const resp = await fetch(
-      `/api/projects/${encodeURIComponent(id)}${query}`,
+      productPath(`/api/projects/${encodeURIComponent(id)}${query}`),
       workspaceContext
         ? { headers: workspaceProjectHeaders(workspaceContext) }
         : undefined,
@@ -794,7 +795,7 @@ export async function createProject(
     // client-provided id is idempotent, never a duplicate project.
     const id = input.id ?? randomUUID();
     for (let attempt = 0; ; attempt += 1) {
-      const resp = await fetch('/api/projects', {
+      const resp = await fetch(productPath('/api/projects'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -847,7 +848,7 @@ export async function createDesignSystemProjectFromProject(
   workspaceContext?: WorkspaceCollabContext | null,
 ): Promise<CreateDesignSystemProjectFromProjectResponse> {
   try {
-    const resp = await fetch(`/api/projects/${encodeURIComponent(projectId)}/design-system-copy`, {
+    const resp = await fetch(productPath(`/api/projects/${encodeURIComponent(projectId)}/design-system-copy`), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -887,7 +888,7 @@ export async function duplicateProject(
   workspaceContext?: WorkspaceCollabContext | null,
 ): Promise<DuplicateProjectResponse> {
   try {
-    const resp = await fetch(`/api/projects/${encodeURIComponent(projectId)}/duplicate`, {
+    const resp = await fetch(productPath(`/api/projects/${encodeURIComponent(projectId)}/duplicate`), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -924,7 +925,7 @@ export async function duplicateProject(
 }
 
 export async function pickLocalFolderPath(): Promise<string | null> {
-  const resp = await fetch('/api/dialog/open-folder', {
+  const resp = await fetch(productPath('/api/dialog/open-folder'), {
     method: 'POST',
   });
   if (!resp.ok) {
@@ -958,7 +959,7 @@ export async function importFolderProject(
   input: ImportFolderRequest,
   workspaceContext?: WorkspaceCollabContext | null,
 ): Promise<ImportFolderResponse> {
-  const resp = await fetch('/api/import/folder', {
+  const resp = await fetch(productPath('/api/import/folder'), {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -984,7 +985,7 @@ export async function importClaudeDesignZip(
 ): Promise<{ project: Project; conversationId: string; entryFile: string }> {
   const form = new FormData();
   form.append('file', file);
-  const resp = await fetch('/api/import/claude-design', {
+  const resp = await fetch(productPath('/api/import/claude-design'), {
     method: 'POST',
     headers: { ...trackerProjectHeaders(), ...(workspaceContext ? workspaceProjectHeaders(workspaceContext) : {}) },
     body: form,
@@ -1044,7 +1045,7 @@ export async function listTemplates(): Promise<ProjectTemplate[]> {
   // next caller retries instead of joining a dead read.
   try {
     return await coalescedGet(`project-templates:${templateListMutationGeneration}`, async () => {
-      const resp = await fetch('/api/templates');
+      const resp = await fetch(productPath('/api/templates'));
       if (!resp.ok) throw new Error(`templates ${resp.status}`);
       const json = (await resp.json()) as { templates: ProjectTemplate[] };
       return json.templates ?? [];
@@ -1056,7 +1057,7 @@ export async function listTemplates(): Promise<ProjectTemplate[]> {
 
 export async function getTemplate(id: string): Promise<ProjectTemplate | null> {
   try {
-    const resp = await fetch(`/api/templates/${encodeURIComponent(id)}`);
+    const resp = await fetch(productPath(`/api/templates/${encodeURIComponent(id)}`));
     if (!resp.ok) return null;
     const json = (await resp.json()) as { template: ProjectTemplate };
     return json.template;
@@ -1071,7 +1072,7 @@ export async function saveTemplate(input: {
   sourceProjectId: string;
 }): Promise<ProjectTemplate | null> {
   try {
-    const resp = await fetch('/api/templates', {
+    const resp = await fetch(productPath('/api/templates'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(input),
@@ -1087,7 +1088,7 @@ export async function saveTemplate(input: {
 
 export async function deleteTemplate(id: string): Promise<boolean> {
   try {
-    const resp = await fetch(`/api/templates/${encodeURIComponent(id)}`, {
+    const resp = await fetch(productPath(`/api/templates/${encodeURIComponent(id)}`), {
       method: 'DELETE',
     });
     if (resp.ok) noteTemplateListMutation();
@@ -1108,7 +1109,7 @@ export async function patchProject(
   workspaceContext?: WorkspaceCollabContext | null,
 ): Promise<Project | null> {
   try {
-    const resp = await fetch(`/api/projects/${encodeURIComponent(id)}`, {
+    const resp = await fetch(productPath(`/api/projects/${encodeURIComponent(id)}`), {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
@@ -1156,7 +1157,7 @@ export async function deleteProject(
   onShareResiduals?: (rows: ReadonlyArray<ProjectDeleteShareResidual>) => void,
 ): Promise<true> {
   try {
-    const resp = await fetch(`/api/projects/${encodeURIComponent(id)}`, {
+    const resp = await fetch(productPath(`/api/projects/${encodeURIComponent(id)}`), {
       method: 'DELETE',
       ...(workspaceContext ? { headers: workspaceProjectHeaders(workspaceContext) } : {}),
     });
@@ -1259,7 +1260,7 @@ export async function listConversations(
       readKey,
       async () => {
         const resp = await fetch(
-          `/api/projects/${encodeURIComponent(projectId)}/conversations`,
+          productPath(`/api/projects/${encodeURIComponent(projectId)}/conversations`),
           workspaceContext
             ? { headers: workspaceProjectHeaders(workspaceContext) }
             : undefined,
@@ -1340,7 +1341,7 @@ function postConversation(
   workspaceContext?: WorkspaceCollabContext | null,
 ): Promise<Response> {
   return fetch(
-    `/api/projects/${encodeURIComponent(projectId)}/conversations`,
+    productPath(`/api/projects/${encodeURIComponent(projectId)}/conversations`),
     {
       method: 'POST',
       headers: {
@@ -1372,7 +1373,7 @@ export async function patchConversation(
 ): Promise<Conversation | null> {
   try {
     const resp = await fetch(
-      `/api/projects/${encodeURIComponent(projectId)}/conversations/${encodeURIComponent(conversationId)}`,
+      productPath(`/api/projects/${encodeURIComponent(projectId)}/conversations/${encodeURIComponent(conversationId)}`),
       {
         method: 'PATCH',
         headers: {
@@ -1398,7 +1399,7 @@ export async function deleteConversation(
 ): Promise<boolean> {
   try {
     const resp = await fetch(
-      `/api/projects/${encodeURIComponent(projectId)}/conversations/${encodeURIComponent(conversationId)}`,
+      productPath(`/api/projects/${encodeURIComponent(projectId)}/conversations/${encodeURIComponent(conversationId)}`),
       {
         method: 'DELETE',
         ...(workspaceContext
@@ -1483,7 +1484,7 @@ export async function listMessages(
 ): Promise<ChatMessage[]> {
   try {
     const resp = await fetch(
-      `/api/projects/${encodeURIComponent(projectId)}/conversations/${encodeURIComponent(conversationId)}/messages`,
+      productPath(`/api/projects/${encodeURIComponent(projectId)}/conversations/${encodeURIComponent(conversationId)}/messages`),
       {
         headers: {
           Accept: MESSAGES_STREAM_CONTENT_TYPE,
@@ -1542,7 +1543,7 @@ export async function saveMessage(
       ...(options.createOnly ? { createOnly: true } : {}),
     };
     const response = await fetch(
-      `/api/projects/${encodeURIComponent(projectId)}/conversations/${encodeURIComponent(conversationId)}/messages/${encodeURIComponent(message.id)}`,
+      productPath(`/api/projects/${encodeURIComponent(projectId)}/conversations/${encodeURIComponent(conversationId)}/messages/${encodeURIComponent(message.id)}`),
       {
         method: 'PUT',
         headers: {
@@ -1581,7 +1582,7 @@ export async function createTerminal(
 ): Promise<TerminalSession | null> {
   try {
     const resp = await fetch(
-      `/api/projects/${encodeURIComponent(projectId)}/terminals`,
+      productPath(`/api/projects/${encodeURIComponent(projectId)}/terminals`),
       {
         method: 'POST',
         headers: {
@@ -1619,7 +1620,7 @@ export async function sendTerminalStdin(
 ): Promise<boolean> {
   try {
     const resp = await fetch(
-      `/api/projects/${encodeURIComponent(projectId)}/terminals/${encodeURIComponent(terminalId)}/stdin`,
+      productPath(`/api/projects/${encodeURIComponent(projectId)}/terminals/${encodeURIComponent(terminalId)}/stdin`),
       {
         method: 'POST',
         headers: {
@@ -1644,7 +1645,7 @@ export async function resizeTerminal(
 ): Promise<boolean> {
   try {
     const resp = await fetch(
-      `/api/projects/${encodeURIComponent(projectId)}/terminals/${encodeURIComponent(terminalId)}/resize`,
+      productPath(`/api/projects/${encodeURIComponent(projectId)}/terminals/${encodeURIComponent(terminalId)}/resize`),
       {
         method: 'POST',
         headers: {
@@ -1673,7 +1674,7 @@ export async function killTerminal(
 ): Promise<boolean> {
   try {
     const resp = await fetch(
-      `/api/projects/${encodeURIComponent(projectId)}/terminals/${encodeURIComponent(terminalId)}/kill`,
+      productPath(`/api/projects/${encodeURIComponent(projectId)}/terminals/${encodeURIComponent(terminalId)}/kill`),
       {
         method: 'POST',
         ...(options.workspaceContext
@@ -1800,7 +1801,7 @@ async function persistTabsToDaemon(
     `project-tabs:${projectId}:${workspaceIdentityCacheKey(workspaceContext)}`;
   // Thin invalidation: a write makes any burst-shared read stale.
   evictCoalescedGet(requestKey);
-  await fetch(`/api/projects/${encodeURIComponent(projectId)}/tabs`, {
+  await fetch(productPath(`/api/projects/${encodeURIComponent(projectId)}/tabs`), {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
@@ -1826,7 +1827,7 @@ export async function loadTabs(
     // per-caller cache reconciliation below still runs for every caller.
     const saved = await coalescedGet(requestKey, async () => {
       const resp = await fetch(
-        `/api/projects/${encodeURIComponent(projectId)}/tabs`,
+        productPath(`/api/projects/${encodeURIComponent(projectId)}/tabs`),
         workspaceContext
           ? { headers: workspaceProjectHeaders(workspaceContext) }
           : undefined,
@@ -1988,7 +1989,7 @@ export async function listPlugins(
   // to decide.
   try {
     const resp = await fetch(
-      '/api/plugins',
+      productPath('/api/plugins'),
       options.workspaceContext ? { headers: workspaceProjectHeaders(options.workspaceContext) } : undefined,
     );
     if (!resp.ok) return [];
@@ -2070,7 +2071,7 @@ export async function duplicatePluginAsProject(
   workspaceContext?: WorkspaceCollabContext | null,
 ): Promise<PluginDuplicateProjectResponse> {
   const resp = await fetch(
-    `/api/plugins/${encodeURIComponent(pluginId)}/duplicate-project`,
+    productPath(`/api/plugins/${encodeURIComponent(pluginId)}/duplicate-project`),
     {
       method: 'POST',
       headers: {
@@ -2107,7 +2108,7 @@ export async function installPluginSource(
 ): Promise<PluginInstallOutcome> {
   const log: string[] = [];
   try {
-    const resp = await fetch('/api/plugins/install', {
+    const resp = await fetch(productPath('/api/plugins/install'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -2188,7 +2189,7 @@ export async function installGeneratedPluginFolder(
   try {
     const request: ProjectPluginFolderInstallRequest = { path: relativePath };
     const resp = await fetch(
-      `/api/projects/${encodeURIComponent(projectId)}/plugins/install-folder`,
+      productPath(`/api/projects/${encodeURIComponent(projectId)}/plugins/install-folder`),
       {
         method: 'POST',
         headers: {
@@ -2298,7 +2299,7 @@ export async function startGeneratedPluginShareTask(
   workspaceContext?: WorkspaceCollabContext | null,
 ): Promise<PluginShareTaskStart> {
   const resp = await fetch(
-    `/api/projects/${encodeURIComponent(projectId)}/plugins/share-tasks`,
+    productPath(`/api/projects/${encodeURIComponent(projectId)}/plugins/share-tasks`),
     {
       method: 'POST',
       headers: {
@@ -2334,7 +2335,7 @@ export async function waitGeneratedPluginShareTask(
   timeoutMs = 25_000,
   workspaceContext?: WorkspaceCollabContext | null,
 ): Promise<PluginShareTaskSnapshot> {
-  const resp = await fetch(`/api/plugins/share-tasks/${encodeURIComponent(taskId)}/wait`, {
+  const resp = await fetch(productPath(`/api/plugins/share-tasks/${encodeURIComponent(taskId)}/wait`), {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -2383,7 +2384,7 @@ export async function createPluginShareProject(
 ): Promise<PluginShareProjectOutcome> {
   try {
     const resp = await fetch(
-      `/api/plugins/${encodeURIComponent(pluginId)}/share-project`,
+      productPath(`/api/plugins/${encodeURIComponent(pluginId)}/share-project`),
       {
         method: 'POST',
         headers: {
@@ -2432,7 +2433,7 @@ async function postGeneratedPluginShareAction(
 ): Promise<PluginShareOutcome> {
   try {
     const resp = await fetch(
-      `/api/projects/${encodeURIComponent(projectId)}/plugins/${action}`,
+      productPath(`/api/projects/${encodeURIComponent(projectId)}/plugins/${action}`),
       {
         method: 'POST',
         headers: {
@@ -2462,7 +2463,7 @@ async function postGeneratedPluginShareAction(
 export async function upgradePlugin(id: string): Promise<PluginInstallOutcome> {
   const log: string[] = [];
   try {
-    const resp = await fetch(`/api/plugins/${encodeURIComponent(id)}/upgrade`, {
+    const resp = await fetch(productPath(`/api/plugins/${encodeURIComponent(id)}/upgrade`), {
       method: 'POST',
     });
     if (!resp.ok) {
@@ -2583,7 +2584,7 @@ export async function uninstallPlugin(
   workspaceContext?: WorkspaceCollabContext | null,
 ): Promise<boolean> {
   try {
-    const resp = await fetch(`/api/plugins/${encodeURIComponent(id)}/uninstall`, {
+    const resp = await fetch(productPath(`/api/plugins/${encodeURIComponent(id)}/uninstall`), {
       method: 'POST',
       ...(workspaceContext
         ? { headers: workspaceProjectHeaders(workspaceContext) }
@@ -2672,7 +2673,7 @@ export interface PluginMarketplaceMutationOutcome {
 
 export async function listPluginMarketplaces(): Promise<PluginMarketplace[]> {
   try {
-    const resp = await fetch('/api/marketplaces');
+    const resp = await fetch(productPath('/api/marketplaces'));
     if (!resp.ok) return [];
     const json = (await resp.json()) as { marketplaces?: PluginMarketplace[] };
     return json.marketplaces ?? [];
@@ -2686,7 +2687,7 @@ export async function addPluginMarketplace(input: {
   trust: PluginMarketplaceTrust;
 }): Promise<PluginMarketplaceMutationOutcome> {
   try {
-    const resp = await fetch('/api/marketplaces', {
+    const resp = await fetch(productPath('/api/marketplaces'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(input),
@@ -2701,7 +2702,7 @@ export async function refreshPluginMarketplace(
   id: string,
 ): Promise<PluginMarketplaceMutationOutcome> {
   try {
-    const resp = await fetch(`/api/marketplaces/${encodeURIComponent(id)}/refresh`, {
+    const resp = await fetch(productPath(`/api/marketplaces/${encodeURIComponent(id)}/refresh`), {
       method: 'POST',
     });
     return readPluginMarketplaceOutcome(resp, 'Marketplace source refreshed.');
@@ -2714,7 +2715,7 @@ export async function removePluginMarketplace(
   id: string,
 ): Promise<PluginMarketplaceMutationOutcome> {
   try {
-    const resp = await fetch(`/api/marketplaces/${encodeURIComponent(id)}`, {
+    const resp = await fetch(productPath(`/api/marketplaces/${encodeURIComponent(id)}`), {
       method: 'DELETE',
     });
     if (!resp.ok) {
@@ -2731,7 +2732,7 @@ export async function setPluginMarketplaceTrust(
   trust: PluginMarketplaceTrust,
 ): Promise<PluginMarketplaceMutationOutcome> {
   try {
-    const resp = await fetch(`/api/marketplaces/${encodeURIComponent(id)}/trust`, {
+    const resp = await fetch(productPath(`/api/marketplaces/${encodeURIComponent(id)}/trust`), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ trust }),
@@ -2888,7 +2889,7 @@ export async function fetchAppliedPluginSnapshot(
 ): Promise<AppliedPluginSnapshot | null> {
   try {
     const resp = await fetch(
-      `/api/applied-plugins/${encodeURIComponent(snapshotId)}`,
+      productPath(`/api/applied-plugins/${encodeURIComponent(snapshotId)}`),
     );
     if (!resp.ok) return null;
     return (await resp.json()) as AppliedPluginSnapshot;

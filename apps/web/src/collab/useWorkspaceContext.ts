@@ -46,6 +46,7 @@ import {
   retainWorkspaceBillingInterest,
   workspaceBillingInterestHeaders,
 } from './workspace-billing-interests';
+import { productPath } from '../product-path';
 
 // One shared read of the workspace context (`GET /api/workspace/context`) for the
 // navigation shell. The daemon proxies B's `CurrentWorkspaceContext`; `context`
@@ -249,7 +250,7 @@ export function currentWorkspaceContextRequestToken(): string {
 }
 
 async function fetchWorkspaceDirectory(): Promise<WorkspaceDirectoryResponse> {
-  const response = await fetch('/api/workspace/directory', { cache: 'no-store' });
+  const response = await fetch(productPath('/api/workspace/directory'), { cache: 'no-store' });
   if (!response.ok) {
     const error = new Error(`workspace-directory ${response.status}`) as Error & {
       status?: number;
@@ -776,7 +777,7 @@ export function useWorkspaceContext(): WorkspaceContextState {
         if (!selected) {
           return { context: null } satisfies WorkspaceContextResponse;
         }
-        const res = await fetch('/api/workspace/context', {
+        const res = await fetch(productPath('/api/workspace/context'), {
           cache: 'no-store',
           headers: explicitWorkspaceHeaders(selected),
         });

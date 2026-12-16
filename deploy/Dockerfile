@@ -52,6 +52,8 @@ COPY vendor ./apps/daemon/vendor
 # Shared-lockfile deployment preserves the exact graph, unlike legacy re-resolution.
 # pnpm resolves locked local tarballs relative to the deployment root. Include
 # the same verified vendor archive in the daemon payload before export.
+ARG OD_WEB_BASE_PATH
+ENV OD_WEB_BASE_PATH=${OD_WEB_BASE_PATH}
 RUN node -e "const fs=require('node:fs');const p='apps/daemon/package.json';const m=JSON.parse(fs.readFileSync(p));m.files.push('vendor');fs.writeFileSync(p,JSON.stringify(m))" && \
     pnpm --filter @open-design/daemon build && \
     pnpm --filter @open-design/web build && \
@@ -105,6 +107,7 @@ COPY data ./data
 
 FROM ${RUNTIME_IMAGE}
 ARG SOURCE_REVISION
+ARG OD_WEB_BASE_PATH
 LABEL org.opencontainers.image.source="https://github.com/FerrPOINT/open-design"
 LABEL org.opencontainers.image.revision="${SOURCE_REVISION}"
 
@@ -137,6 +140,7 @@ ENV NODE_ENV=production
 ENV NODE_OPTIONS=--max-old-space-size=192
 ENV OD_BIND_HOST=0.0.0.0
 ENV OD_PORT=7456
+ENV OD_WEB_BASE_PATH=${OD_WEB_BASE_PATH}
 
 EXPOSE 7456
 

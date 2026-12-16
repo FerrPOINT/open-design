@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Button, ProjectPicker } from '@pdlc/ui/ui';
 import { useI18n } from '../i18n';
 import { useRoute, navigatePath } from '../router';
+import { productPath } from '../product-path';
 import { useTrackerProject, setTrackerProject, selectedTrackerProject } from './tracker-context';
 
 interface TrackerProject { id: string; key: string; name: string; }
@@ -19,7 +20,7 @@ export function TrackerProjectPicker({ subject }: { subject: string }) {
   useEffect(() => {
     if (route.kind !== 'project') return;
     const controller = new AbortController();
-    void fetch(`/api/projects/${encodeURIComponent(route.projectId)}`, { signal: controller.signal, redirect: 'error' })
+    void fetch(productPath(`/api/projects/${encodeURIComponent(route.projectId)}`), { signal: controller.signal, redirect: 'error' })
       .then(async response => {
         if (!response.ok) return;
         const value = await response.json();
@@ -33,7 +34,7 @@ export function TrackerProjectPicker({ subject }: { subject: string }) {
   useEffect(() => {
     const controller = new AbortController();
     setFailed(false); setProjects(null);
-    void fetch('/api/pdlc/projects', { credentials: 'same-origin', redirect: 'error',
+    void fetch(productPath('/api/pdlc/projects'), { credentials: 'same-origin', redirect: 'error',
       cache: 'no-store', signal: controller.signal }).then(async response => {
       if (!response.ok) throw new Error('Tracker projects unavailable');
       const value = await response.json() as { projects: TrackerProject[] };

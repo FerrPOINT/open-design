@@ -30,6 +30,7 @@ import type {
   MemoryExtractionOrigin,
   MemoryType,
 } from '@open-design/contracts';
+import { productPath } from '../product-path';
 
 // The window opens when a turn ends and the extractor has not reported yet. A
 // small-model pass over one exchange lands in seconds; ~36s of 3s polls covers a
@@ -83,14 +84,14 @@ export function memoryWrittenCardContent(
 }
 
 async function fetchExtractionRecords(): Promise<MemoryExtractionRecord[]> {
-  const resp = await fetch('/api/memory/extractions');
+  const resp = await fetch(productPath('/api/memory/extractions'));
   if (!resp.ok) return [];
   const json = (await resp.json()) as { extractions?: MemoryExtractionRecord[] };
   return Array.isArray(json?.extractions) ? json.extractions : [];
 }
 
 async function fetchEntrySummaries(): Promise<MemoryEntrySummary[]> {
-  const resp = await fetch('/api/memory');
+  const resp = await fetch(productPath('/api/memory'));
   if (!resp.ok) return [];
   const json = (await resp.json()) as { entries?: MemoryEntrySummary[] };
   return Array.isArray(json?.entries) ? json.entries : [];

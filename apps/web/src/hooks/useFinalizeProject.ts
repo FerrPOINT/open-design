@@ -21,6 +21,7 @@ import type {
   WorkspaceCollabContext,
 } from '@open-design/contracts';
 import { workspaceProjectHeaders } from '../collab/workspace-identity';
+import { productPath } from '../product-path';
 
 // 130 000 ms = daemon timeout (120 s) + 10 s buffer so the daemon's
 // own retry/timeout layer always wins under normal failure modes.
@@ -106,7 +107,7 @@ export function useFinalizeProject(
 
       try {
         const resp = await fetch(
-          `/api/projects/${encodeURIComponent(projectId)}/finalize/${protocol}`,
+          productPath(`/api/projects/${encodeURIComponent(projectId)}/finalize/${protocol}`),
           {
             method: 'POST',
             headers: {

@@ -17,6 +17,7 @@ import { listPlugins } from '../state/projects';
 import { navigate } from '../router';
 import { useI18n } from '../i18n';
 import { localizePluginDescription, localizePluginTitle } from './plugins-home/localization';
+import { productPath } from '../product-path';
 
 interface Marketplace {
   id: string;
@@ -38,7 +39,7 @@ export function MarketplaceView() {
     let cancelled = false;
     void Promise.all([
       listPlugins(),
-      fetch('/api/marketplaces')
+      fetch(productPath('/api/marketplaces'))
         .then((r) => { if (!r.ok) setLoadFailed(true); return r.ok ? r.json() : { marketplaces: [] }; })
         .then((d) => (d?.marketplaces ?? []) as Marketplace[]),
     ]).then(([rows, mps]) => {

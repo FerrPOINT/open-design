@@ -2,6 +2,7 @@
 // user-facing model is a scheduled agent conversation that can start in a new
 // project or append a new conversation to an existing project.
 
+import { productPath } from '../product-path';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
 import type {
@@ -482,7 +483,7 @@ export function NewAutomationModal({
         enabled: true,
       };
       const isEdit = editingId !== null;
-      const url = isEdit ? `/api/routines/${editingId}` : '/api/routines';
+      const url = productPath(isEdit ? `/api/routines/${editingId}` : '/api/routines');
       const payload = isEdit
         ? {
           name: body.name,

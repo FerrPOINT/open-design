@@ -11,6 +11,7 @@ import type {
   ProjectDetailResponse,
   WorkspaceCollabContext,
 } from '@open-design/contracts';
+import { productPath } from '../product-path';
 
 export interface ProjectDetailState {
   project: Project | null;
@@ -79,7 +80,7 @@ export function useProjectDetail(
         return;
       }
       try {
-        const resp = await fetch(`/api/projects/${encodeURIComponent(projectId)}`, {
+        const resp = await fetch(productPath(`/api/projects/${encodeURIComponent(projectId)}`), {
           ...(authorityKey !== 'none'
             ? {
                 headers: {

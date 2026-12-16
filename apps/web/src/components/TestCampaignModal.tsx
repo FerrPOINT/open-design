@@ -50,6 +50,7 @@ import {
 	sameTestDeployment,
 	useTestDeploymentSelection,
 } from "./test-deployment-selection";
+import { productPath } from '../product-path';
 export {
 	TEST_CAMPAIGN_PLACEMENTS,
 	type TestCampaignPlacement,
@@ -533,7 +534,7 @@ export async function recordTestAcceptance(
 	signal?: AbortSignal,
 ): Promise<unknown> {
 	const response = await fetch(
-		`/api/touchpoints/test-runtime/test-deployments/${encodeURIComponent(input.deploymentId)}/acceptances`,
+		productPath(`/api/touchpoints/test-runtime/test-deployments/${encodeURIComponent(input.deploymentId)}/acceptances`),
 		{
 			method: "POST",
 			signal,
@@ -1029,7 +1030,7 @@ export function TestCampaignModal({
 		};
 		/** Acquires a validated context only while this request owns the selection. */
 		const fetchContext = async (signal: AbortSignal, ownsRequest: () => boolean): Promise<TestContext | null> => {
-			const response = await fetch("/api/touchpoints/test-runtime/context", {
+			const response = await fetch(productPath("/api/touchpoints/test-runtime/context"), {
 				method: "POST",
 				headers: { "content-type": "application/json" },
 				body: JSON.stringify({

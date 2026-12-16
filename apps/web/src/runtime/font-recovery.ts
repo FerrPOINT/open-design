@@ -1,3 +1,4 @@
+import { productPath } from '../product-path';
 // Under the packaged od:// custom protocol, Chromium's font loader cannot
 // load ANY url()-sourced font: the request dies inside the renderer before
 // it even reaches resource timing (plain fetch() of the same URL returns
@@ -21,12 +22,12 @@ const RECOVERABLE_FONTS: RecoverableFont[] = [
   { family: 'remixicon', url: '/remixicon.ttf' },
   {
     family: 'Albert Sans',
-    url: '/fonts/AlbertSans-VariableFont_wght.ttf',
+    url: productPath('/fonts/AlbertSans-VariableFont_wght.ttf'),
     descriptors: { weight: '100 900' },
   },
   {
     family: 'Albert Sans',
-    url: '/fonts/AlbertSans-Italic-VariableFont_wght.ttf',
+    url: productPath('/fonts/AlbertSans-Italic-VariableFont_wght.ttf'),
     descriptors: { weight: '100 900', style: 'italic' },
   },
 ];

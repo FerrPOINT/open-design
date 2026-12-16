@@ -15,6 +15,7 @@ import {
 } from '../lib/shared-cancellable-get';
 import { useWorkspaceInvalidation } from './workspace-events';
 import { workspaceIdentityCacheKey } from './workspace-identity';
+import { productPath } from '../product-path';
 
 const PROJECT_SCOPE_RETRY_MS = 5_000;
 /**
@@ -321,7 +322,7 @@ async function fetchProjectWorkspaceScope(
     `project-workspace-scope:${projectId}:${workspaceIdentityKey}`,
     async (sharedSignal): Promise<ProjectWorkspaceScope> => {
       const response = await fetch(
-        `/api/projects/${encodeURIComponent(projectId)}/workspace-scope`,
+        productPath(`/api/projects/${encodeURIComponent(projectId)}/workspace-scope`),
         {
           cache: 'no-store',
           ...(workspaceAuthority

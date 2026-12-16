@@ -24,7 +24,7 @@ export function normalizePluginSkillAssetPath(path: string | undefined): string 
 
 function pluginAssetUrl(pluginId: string, assetPath: string): string {
   const encodedPath = assetPath.split('/').map(encodeURIComponent).join('/');
-  return `/api/plugins/${encodeURIComponent(pluginId)}/asset/${encodedPath}`;
+  return productPath(`/api/plugins/${encodeURIComponent(pluginId)}/asset/${encodedPath}`);
 }
 
 function firstMarkdownParagraph(markdown: string): string {
@@ -241,5 +241,6 @@ export async function loadPluginSkillDescriptions(
     entries.filter((entry): entry is readonly [string, string] => entry !== null),
   );
 }
+import { productPath } from '../product-path';
 import type { WorkspaceCollabContext } from '@open-design/contracts';
 import { workspaceProjectHeaders } from '../collab/workspace-identity';

@@ -42,6 +42,7 @@ import {
 } from "./TestCampaignModal";
 import type { TestCampaignPlacement, TestDecision } from "./TestCampaignModal";
 import styles from "./TestCampaignModal.module.css";
+import { productPath } from '../product-path';
 const PLACEMENT = "opend.home.campaign-modal";
 export const PRODUCTION_ACTION_TELEMETRY_TIMEOUT_MS = 3_000;
 const supportedCapabilities = new Set(["close", "static-action"]);
@@ -138,7 +139,7 @@ export async function dispatchProductionCampaignAction(
 		PRODUCTION_ACTION_TELEMETRY_TIMEOUT_MS,
 	);
 	try {
-		response = await fetch("/api/touchpoints/production-runtime/events", {
+		response = await fetch(productPath("/api/touchpoints/production-runtime/events"), {
 			method: "POST",
 			headers: { "content-type": "application/json" },
 			signal: telemetryController.signal,

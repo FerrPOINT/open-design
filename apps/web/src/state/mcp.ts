@@ -12,6 +12,7 @@ import type {
   McpTemplate,
   StartMcpOAuthResponse,
 } from '@open-design/contracts';
+import { productPath } from '../product-path';
 
 export type {
   McpOAuthStatusResponse,
@@ -22,7 +23,7 @@ export type {
 
 export async function fetchMcpServers(): Promise<McpServersResponse | null> {
   try {
-    const res = await fetch('/api/mcp/servers');
+    const res = await fetch(productPath('/api/mcp/servers'));
     if (!res.ok) return null;
     const data = (await res.json()) as McpServersResponse;
     return {
@@ -38,7 +39,7 @@ export async function saveMcpServers(
   servers: McpServerConfig[],
 ): Promise<McpServersResponse | null> {
   try {
-    const res = await fetch('/api/mcp/servers', {
+    const res = await fetch(productPath('/api/mcp/servers'), {
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ servers }),
@@ -76,7 +77,7 @@ export async function startMcpOAuth(
 ): Promise<StartMcpOAuthResult> {
   let res: Response;
   try {
-    res = await fetch('/api/mcp/oauth/start', {
+    res = await fetch(productPath('/api/mcp/oauth/start'), {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ serverId }),
@@ -137,7 +138,7 @@ export async function fetchMcpOAuthStatus(
   serverId: string,
 ): Promise<McpOAuthStatusResponse | null> {
   try {
-    const url = `/api/mcp/oauth/status?serverId=${encodeURIComponent(serverId)}`;
+    const url = productPath(`/api/mcp/oauth/status?serverId=${encodeURIComponent(serverId)}`);
     const res = await fetch(url);
     if (!res.ok) return null;
     return (await res.json()) as McpOAuthStatusResponse;
@@ -148,7 +149,7 @@ export async function fetchMcpOAuthStatus(
 
 export async function disconnectMcpOAuth(serverId: string): Promise<boolean> {
   try {
-    const res = await fetch('/api/mcp/oauth/disconnect', {
+    const res = await fetch(productPath('/api/mcp/oauth/disconnect'), {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ serverId }),

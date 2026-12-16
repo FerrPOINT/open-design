@@ -18,7 +18,8 @@ Guard сверяет source pin, fingerprint-имя и SHA-256 байтов arch
 `application-access` и `theme-preference`; daemon не требует TypeScript loader.
 
 Архив содержит [изменение для OpenDesign](pdlc-ui-pdlc81.patch), которое
-направляет браузерную проверку допуска в `GET /api/pdlc/session`. Endpoint
+позволяет студии передать путь проверки сессии и путь OIDC callback
+с учётом точки монтирования продукта. Endpoint проверки сессии
 возвращает подтверждение Central Auth, а SDK проверяет его издателя,
 пользователя и срок действия. Fingerprint относится к исходному Base UI;
 SHA-256 и lockfile фиксируют байты архива с изменением.

@@ -33,6 +33,15 @@ describe('PDLC runtime configuration', () => {
       expect(() => pdlcConfiguration({ ...env, OD_PDLC_PUBLIC_ORIGIN: invalid })).toThrow();
     }
   });
+
+  it('keeps the production origin and the public mount path separate', () => {
+    const env = {
+      OD_PDLC_AUTH_ISSUER: 'https://platform.example', OD_PDLC_CLIENT_ID: 'open-design',
+      OD_PDLC_PUBLIC_ORIGIN: 'https://platform.example', OD_WEB_BASE_PATH: '/design',
+    };
+    expect(pdlcConfiguration(env)).toMatchObject({ publicOrigin: 'https://platform.example', basePath: '/design' });
+    expect(() => pdlcConfiguration({ ...env, OD_WEB_BASE_PATH: '//elsewhere' })).toThrow();
+  });
 });
 
 describe('PDLC request boundary', () => {

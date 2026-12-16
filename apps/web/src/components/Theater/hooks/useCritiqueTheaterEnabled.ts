@@ -1,3 +1,4 @@
+import { productPath } from '../../../product-path';
 import { useEffect, useState } from 'react';
 import type { WorkspaceCollabContext } from '@open-design/contracts';
 import { workspaceProjectHeaders } from '../../../collab/workspace-identity';
@@ -186,7 +187,7 @@ export function setCritiqueTheaterEnabled(
     const projectId = options.projectId;
     const fetcher = options.fetchProjectSettings
       ?? ((url: string, init: RequestInit) => fetch(url, init));
-    const projectUrl = `/api/projects/${encodeURIComponent(projectId)}`;
+    const projectUrl = productPath(`/api/projects/${encodeURIComponent(projectId)}`);
     const projectHeaders = new Headers(
       options.workspaceContext
         ? workspaceProjectHeaders(options.workspaceContext)

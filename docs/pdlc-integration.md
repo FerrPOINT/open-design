@@ -26,6 +26,7 @@ upstream sandbox mode: перед установкой оператор опре
 | `OD_PDLC_AUTH_ISSUER` | Точный публичный issuer Central Auth |
 | `OD_PDLC_CLIENT_ID` | Зарегистрированный OIDC client ID |
 | `OD_PDLC_PUBLIC_ORIGIN` | Собственный origin web/API OpenDesign |
+| `OD_WEB_BASE_PATH` | Путь установки, например `/design`. Задаётся при сборке Docker-образа и сохраняется в нём для daemon |
 | `OD_PDLC_HOST_ORIGIN` | Необязательный origin persistent host Base |
 | `OD_PDLC_CATALOG_URL` | Необязательный публичный runtime catalog Admin |
 | `OD_PDLC_BRANDING_URL` | Необязательный published runtime branding Admin |
@@ -53,7 +54,7 @@ Frontend получает только публичную конфигураци
 
 | Владелец | Изменение |
 | --- | --- |
-| Central Auth | Добавить точный client ID и `OD_PDLC_PUBLIC_ORIGIN` + `/sso/callback` в `AUTH_OIDC_CLIENTS_JSON`, сохранив существующие clients |
+| Central Auth | Добавить точный client ID и `OD_PDLC_PUBLIC_ORIGIN` + `OD_WEB_BASE_PATH` + `/sso/callback` в `AUTH_OIDC_CLIENTS_JSON` |
 | Central Auth | Добавить `{ "key": "open-design", "label": "OpenDesign" }` в `AUTH_ADDITIONAL_TOKEN_SERVICES_JSON`, сохранив существующий каталог |
 | Central Auth / Admin | При включённом application access предоставить нужным пользователям доступ `open-design` штатным управлением; роль из JWT не заменяет свежий proof |
 | Admin | Создать и одобрить declaration `open-design` с `health.read`, `ui.render`, проверенным integration URL и `public_ui_url`; каталог не содержит credentials |

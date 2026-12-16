@@ -9758,6 +9758,7 @@ export async function startServer({
   });
   registerProjectFileRoutes(app, {
     db,
+    publicBasePath: pdlcConfig?.basePath,
     isProjectEditingBusy: (projectId) => design.runs.list().some((run) =>
       run.projectId === projectId && !design.runs.isTerminal(run.status)),
     publicFileMutations,

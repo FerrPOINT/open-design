@@ -12,6 +12,7 @@ import { useCallback, useRef, useState } from 'react';
 import type { BrandExtractStartResponse, BrandStatus, WorkspaceCollabContext } from '@open-design/contracts';
 import { useI18n } from '../i18n';
 import { workspaceProjectHeaders } from '../state/projects';
+import { productPath } from '../product-path';
 
 /** Coarse kickoff phase. */
 export type BrandExtractPhase = 'idle' | 'starting' | 'done' | 'error';
@@ -104,7 +105,7 @@ export function useBrandExtract(): UseBrandExtract {
 
     let resp: Response;
     try {
-      resp = await fetch('/api/brands', {
+      resp = await fetch(productPath('/api/brands'), {
         method: 'POST',
         cache: 'no-store',
         headers: {

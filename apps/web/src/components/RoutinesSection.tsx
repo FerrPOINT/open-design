@@ -19,6 +19,7 @@ import { trackAutomationsClick } from '../analytics/events';
 import { useWorkspaceContext } from '../collab/useWorkspaceContext';
 import { workspaceProjectHeaders } from '../collab/workspace-identity';
 import { listProjects } from '../state/projects';
+import { productPath } from '../product-path';
 
 // Shared translator signature: every sub-component in this file is module-scoped,
 // so `t` from `useT()` is threaded down as a prop rather than re-hooked.
@@ -419,7 +420,7 @@ function RunHistory({
     let cancelled = false;
     void (async () => {
       try {
-        const res = await fetch(`/api/routines/${routineId}/runs?limit=10`, {
+        const res = await fetch(productPath(`/api/routines/${routineId}/runs?limit=10`), {
           headers: routineWorkspaceHeaders(workspaceScope),
         });
         if (!res.ok) throw new Error(`runs: ${res.status}`);
@@ -542,7 +543,7 @@ export function RoutinesSection({ onClose }: RoutinesSectionProps) {
     const requestWorkspaceContext = routinesWorkspaceContext;
     try {
       const [rRes, projectList] = await Promise.all([
-        fetch('/api/routines', {
+        fetch(productPath('/api/routines'), {
           headers: requestWorkspaceContext
             ? workspaceProjectHeaders(requestWorkspaceContext)
             : {},
@@ -618,7 +619,7 @@ export function RoutinesSection({ onClose }: RoutinesSectionProps) {
       if (target.mode === 'create_each_run' && requestScope) {
         body.context = { workspaceScope: requestScope };
       }
-      const url = isEdit ? `/api/routines/${editingId}` : '/api/routines';
+      const url = productPath(isEdit ? `/api/routines/${editingId}` : '/api/routines');
       const payload = isEdit
         ? {
             name: body.name,
@@ -659,7 +660,7 @@ export function RoutinesSection({ onClose }: RoutinesSectionProps) {
     setBusyId(routine.id);
     setError(null);
     try {
-      const res = await fetch(`/api/routines/${routine.id}/run`, {
+      const res = await fetch(productPath(`/api/routines/${routine.id}/run`), {
         method: 'POST',
         headers: routineWorkspaceHeaders(routineWorkspaceScope(routine)),
       });
@@ -680,7 +681,7 @@ export function RoutinesSection({ onClose }: RoutinesSectionProps) {
   const toggleEnabled = async (routine: Routine) => {
     setBusyId(routine.id);
     try {
-      const res = await fetch(`/api/routines/${routine.id}`, {
+      const res = await fetch(productPath(`/api/routines/${routine.id}`), {
         method: 'PATCH',
         headers: {
           'content-type': 'application/json',
@@ -704,7 +705,7 @@ export function RoutinesSection({ onClose }: RoutinesSectionProps) {
     if (!window.confirm(t('routines.confirmDelete'))) return;
     setBusyId(routine.id);
     try {
-      const res = await fetch(`/api/routines/${routine.id}`, {
+      const res = await fetch(productPath(`/api/routines/${routine.id}`), {
         method: 'DELETE',
         headers: routineWorkspaceHeaders(routineWorkspaceScope(routine)),
       });

@@ -204,9 +204,10 @@ export function installPdlcAuth(
   const bindings = new Map<string, Binding>();
   const trackerOrigin = trackerProjectsOrigin(process.env.OD_PDLC_TRACKER_URL);
   const secure = new URL(config.publicOrigin).protocol === 'https:';
-  const cookieName = `${secure ? '__Host-' : ''}od_pdlc_${createHash('sha256')
-    .update(config.issuer + '\n' + config.publicOrigin).digest('hex')}`;
-  const cookieOptions = { httpOnly: true, secure, sameSite: 'lax' as const, path: '/' };
+  const cookiePrefix = secure ? (config.basePath ? '__Secure-' : '__Host-') : '';
+  const cookieName = `${cookiePrefix}od_pdlc_${createHash('sha256')
+    .update(config.issuer + '\n' + config.publicOrigin + (config.basePath ?? '')).digest('hex')}`;
+  const cookieOptions = { httpOnly: true, secure, sameSite: 'lax' as const, path: config.basePath ?? '/' };
   const themeRuntime = readFileSync(fileURLToPath(import.meta.resolve('@pdlc/ui/theme-preference')), 'utf8');
 
   app.use((req, res, next) => {
