@@ -2658,7 +2658,7 @@ packages:
     resolution: {integrity: sha512-dQK2FUMQtowVP00mtIksrlZhdFXQZPC+taih1q4CvPZ5vqdxR/LKBaFg0oAfzd1GlHZXXSPdQfzQnt+ViGvEIQ==}
 
   '@pdlc/ui@file:vendor/pdlc-ui-0.3.0-e0c69e3615f6.tgz':
-    resolution: {integrity: sha512-+FCOKGYb/pdl7hDPotJVzO1K0DEFTyBiD7xHWyr8mMJt/ysAlXOVZ+R2Ew0pMQPpEbYUdlOfvribEhnpXRJI+Q==, tarball: file:vendor/pdlc-ui-0.3.0-e0c69e3615f6.tgz}
+    resolution: {integrity: sha512-hStrAS1E+HgFV3FQe2tR/KvTJRZXpnYP5S+m1xBjIAgqbmNw6l6W9jiUSpPKOy1WdsESWUBGnbC5E5ZVeULZYQ==, tarball: file:vendor/pdlc-ui-0.3.0-e0c69e3615f6.tgz}
     version: 0.3.0
     hasBin: true
     peerDependencies:

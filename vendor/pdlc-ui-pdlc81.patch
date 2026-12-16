@@ -140,6 +140,27 @@ diff --git a/src/auth/application-access.tsx b/src/auth/application-access.tsx
    const fresh = useAccessFreshness(state.access?.deadline);
    const access =
      state.scope === scope && token && identity && state.access && fresh
+diff --git a/src/auth/index.tsx b/src/auth/index.tsx
+--- a/src/auth/index.tsx
++++ b/src/auth/index.tsx
+@@ -185,7 +185,7 @@
+   /** Attempts the silent refresh once before redirecting. Omit to redirect immediately. */
+   refresh?: () => Promise<unknown>
+   publicPaths?: string[]
+-  application?: { issuer: string; key: string }
++  application?: { issuer: string; key: string; sessionEndpoint: string }
+ }
+ 
+ /** Fleet-standard route guard: one silent refresh, then /login. */
+@@ -238,7 +238,7 @@
+ 
+   if (!token && !isPublicPath) return <LoadingState />
+ 
+-  if (token && application && !isPublicPath) return <ApplicationAccessProvider issuer={application.issuer} token={token} onSessionExpired={() => {
++  if (token && application && !isPublicPath) return <ApplicationAccessProvider issuer={application.issuer} token={token} sessionEndpoint={application.sessionEndpoint} onSessionExpired={() => {
+     const product = getPlatformProduct()
+     if (product) product.recheckAuthorization()
+     else {setRefreshChecked(false);store.getState().logout()}
 diff --git a/src/auth/sso.ts b/src/auth/sso.ts
 --- a/src/auth/sso.ts
 +++ b/src/auth/sso.ts
