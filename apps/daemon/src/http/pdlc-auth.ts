@@ -5,7 +5,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import type { Express, NextFunction, Request, Response } from 'express';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import {
-  ApplicationAccessError, confirmApplicationAccess, permitsApplication,
+  ApplicationAccessError, confirmApplicationAccess, permitsApplication, type ApplicationAccessV1,
 } from '@pdlc/ui/application-access';
 import type { PdlcConfiguration, PdlcIdentity, WorkspaceDirectoryResponse } from '@open-design/contracts';
 import { pdlcAuthOrigin } from './pdlc-config.js';
@@ -13,7 +13,8 @@ import { trackerProjects, trackerProjectsOrigin, TrackerProjectsError } from './
 
 export interface PdlcPrincipal {
   identity: PdlcIdentity;
-  credential: { kind: 'browser'; sessionId: string } | { kind: 'pat'; scopes: readonly string[] };
+  credential: { kind: 'browser'; sessionId: string; applicationAccess: ApplicationAccessV1 }
+    | { kind: 'pat'; scopes: readonly string[] };
   expiresAt: number;
   /** Monotonic owner-proof deadline, bounded by Central Auth and JWT expiry. */
   deadline: number;
@@ -76,7 +77,7 @@ export function createPdlcVerifier(config: PdlcConfiguration, internalOrigin = p
     let claims;
     try {
       ({ payload: claims } = await jwtVerify(token, jwks, {
-        issuer: config.issuer, audience: 'sdlc', algorithms: ['ES256'],
+        issuer: config.issuer, audience: 'pdlc', algorithms: ['ES256'],
         requiredClaims: ['sub', 'exp', 'sid'],
       }));
     } catch (error) {
@@ -94,47 +95,19 @@ export function createPdlcVerifier(config: PdlcConfiguration, internalOrigin = p
     const subject = claims.sub;
     const expiresAt = claims.exp! * 1000;
     const startedAt = performance.now();
-    const decision = await ownerJson(authOrigin, '/auth/access', token);
-    const access = confirmApplicationAccess(decision, { issuer: config.issuer, subject,
-      startedAt, receivedAt: performance.now(), wallAtReceipt: Date.now(), tokenExpiresAt: expiresAt });
-    if (!permitsApplication(access, [config.applicationKey])) {
-      throw new PdlcAuthError(403, 'Нет доступа к OpenDesign.');
-    }
-    const response = await fetch(new URL('/auth/me', authOrigin), {
-      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json', 'Cache-Control': 'no-store' },
-      credentials: 'omit', redirect: 'error',
-      signal: AbortSignal.timeout(5000),
-    }).catch(() => { throw new PdlcAuthError(503, 'Central Auth недоступен.'); });
-    if (!response.ok) {
-      throw new PdlcAuthError([401, 403, 429].includes(response.status) ? response.status : 503,
-        'Не удалось подтвердить аккаунт PDLC.');
-    }
-    const reader = response.body?.getReader();
-    if (!reader) throw new PdlcAuthError(503, 'Пустой профиль PDLC.');
-    const chunks: Uint8Array[] = [];
-    let size = 0;
-    try {
-      for (;;) {
-        const part = await reader.read();
-        if (part.done) break;
-        size += part.value.byteLength;
-        if (size > 16384) throw new PdlcAuthError(503, 'Некорректный профиль PDLC.');
-        chunks.push(part.value);
-      }
-    } finally { await reader.cancel(); }
-    let profile;
-    try { profile = JSON.parse(Buffer.concat(chunks).toString('utf8')); }
-    catch { throw new PdlcAuthError(503, 'Некорректный профиль PDLC.'); }
+    const profile = await ownerJson(authOrigin, '/auth/me', token);
     if (profile.id !== subject || typeof profile.email !== 'string' ||
       typeof profile.display_name !== 'string' || !profile.display_name.trim()) {
       throw new PdlcAuthError(503, 'Профиль PDLC не соответствует проверенной identity.');
     }
-    if (access.deadline <= performance.now()) {
-      throw new PdlcAuthError(503, 'Подтверждение доступа истекло при загрузке профиля.');
+    const access = confirmApplicationAccess(profile.application_access, { issuer: config.issuer, subject,
+      startedAt, receivedAt: performance.now(), wallAtReceipt: Date.now(), tokenExpiresAt: expiresAt });
+    if (!permitsApplication(access, [config.applicationKey])) {
+      throw new PdlcAuthError(403, 'Нет доступа к OpenDesign.');
     }
     return {
       identity: { subject, email: profile.email, displayName: profile.display_name },
-      credential: { kind: 'browser', sessionId: claims.sid },
+      credential: { kind: 'browser', sessionId: claims.sid, applicationAccess: access.decision },
       expiresAt, deadline: access.deadline,
     };
   };
@@ -167,28 +140,29 @@ async function verifyPersonalToken(config: PdlcConfiguration, token: string, aut
 async function ownerJson(origin: string, path: string, token: string) {
   const url = new URL(path, origin);
   const response = await fetch(url, {
-    headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+    headers: { Authorization: `Bearer ${token}`, Accept: 'application/json', 'Cache-Control': 'no-store' },
     redirect: 'error', credentials: 'omit', signal: AbortSignal.timeout(5000),
   }).catch(() => { throw new PdlcAuthError(503, 'Central Auth недоступен.'); });
   if (!response.ok) {
     await response.body?.cancel();
-    throw new PdlcAuthError([401, 403, 429].includes(response.status) ? response.status : 503, 'PAT verification failed');
+    throw new PdlcAuthError([401, 403, 429].includes(response.status) ? response.status : 503,
+      'Не удалось подтвердить доступ через Central Auth.');
   }
   const reader = response.body?.getReader();
-  if (!reader) throw new PdlcAuthError(503, 'Empty introspection');
+  if (!reader) throw new PdlcAuthError(503, 'Empty owner response');
   const chunks: Uint8Array[] = [];
   let size = 0;
   try {
     for (;;) {
       const part = await reader.read(); if (part.done) break;
       size += part.value.byteLength;
-      if (size > 16384) throw new PdlcAuthError(503, 'Invalid introspection');
+      if (size > 16384) throw new PdlcAuthError(503, 'Invalid owner response');
       chunks.push(part.value);
     }
   } finally { await reader.cancel(); }
   let value;
   try { value = JSON.parse(Buffer.concat(chunks).toString('utf8')); }
-  catch { throw new PdlcAuthError(503, 'Invalid introspection'); }
+  catch { throw new PdlcAuthError(503, 'Invalid owner response'); }
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new PdlcAuthError(503, 'Invalid owner response');
   return value;
 }
@@ -230,9 +204,10 @@ export function installPdlcAuth(
   const bindings = new Map<string, Binding>();
   const trackerOrigin = trackerProjectsOrigin(process.env.OD_PDLC_TRACKER_URL);
   const secure = new URL(config.publicOrigin).protocol === 'https:';
-  const cookieName = `${secure ? '__Host-' : ''}od_pdlc_${createHash('sha256')
-    .update(config.issuer + '\n' + config.publicOrigin).digest('hex')}`;
-  const cookieOptions = { httpOnly: true, secure, sameSite: 'lax' as const, path: '/' };
+  const cookiePrefix = secure ? (config.basePath ? '__Secure-' : '__Host-') : '';
+  const cookieName = `${cookiePrefix}od_pdlc_${createHash('sha256')
+    .update(config.issuer + '\n' + config.publicOrigin + (config.basePath ?? '')).digest('hex')}`;
+  const cookieOptions = { httpOnly: true, secure, sameSite: 'lax' as const, path: config.basePath ?? '/' };
   const themeRuntime = readFileSync(fileURLToPath(import.meta.resolve('@pdlc/ui/theme-preference')), 'utf8');
 
   app.use((req, res, next) => {
@@ -390,7 +365,9 @@ export function installPdlcAuth(
         throw new PdlcAuthError(403, 'Cloud identity is not a PDLC identity');
       }
       if (req.path === '/api/pdlc/session' && req.method === 'GET') {
-        return res.json({ identity: value.identity, expiresAt: value.expiresAt });
+        res.setHeader('Cache-Control', 'no-store');
+        return res.json({ identity: value.identity, expiresAt: value.expiresAt,
+          ...(value.credential.kind === 'browser' ? { application_access: value.credential.applicationAccess } : {}) });
       }
       if (req.path === '/api/pdlc/inference/status' && req.method === 'GET') {
         return res.json(inferenceStatus ? await inferenceStatus() : { state: 'not_configured', model: null });

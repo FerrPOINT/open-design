@@ -7,6 +7,7 @@ import {
 } from '../../collab/workspace-identity';
 import { AMR_LOGIN_STATUS_EVENT } from '../amrLoginPolling';
 import { isProjectShareHistory } from '../share/useProjectShareHistory';
+import { productPath } from '../../product-path';
 
 type BatchRead = { scope: string; count: number | null; failed: boolean };
 
@@ -38,7 +39,7 @@ export function useBatchProjectShareCount(
       void (async () => {
         try {
           const counts = await Promise.all(ids.map(async (projectId) => {
-            const response = await fetch(`/api/projects/${encodeURIComponent(projectId)}/share-state`, {
+            const response = await fetch(productPath(`/api/projects/${encodeURIComponent(projectId)}/share-state`), {
               cache: 'no-store', signal: controller?.signal, headers: workspaceProjectHeaders(context),
             });
             const value: unknown = response.ok ? await response.json() : null;

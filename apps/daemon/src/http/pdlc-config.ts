@@ -26,10 +26,15 @@ export function pdlcConfiguration(
   if (!clientId || !/^[a-zA-Z0-9-]{1,64}$/.test(clientId)) {
     throw new Error('OD_PDLC_CLIENT_ID must be a registered OIDC client ID');
   }
+  const basePath = env.OD_WEB_BASE_PATH;
+  if (basePath && !/^\/[a-z\d-]+(?:\/[a-z\d-]+)*$/.test(basePath)) {
+    throw new Error('OD_WEB_BASE_PATH must be a mount path such as /design');
+  }
   return {
     issuer: urlSetting(env.OD_PDLC_AUTH_ISSUER, 'OD_PDLC_AUTH_ISSUER', true),
     clientId,
     publicOrigin: urlSetting(env.OD_PDLC_PUBLIC_ORIGIN, 'OD_PDLC_PUBLIC_ORIGIN', true),
+    ...(basePath ? { basePath } : {}),
     hostOrigin: env.OD_PDLC_HOST_ORIGIN
       ? urlSetting(env.OD_PDLC_HOST_ORIGIN, 'OD_PDLC_HOST_ORIGIN', true) : null,
     catalogUrl: env.OD_PDLC_CATALOG_URL

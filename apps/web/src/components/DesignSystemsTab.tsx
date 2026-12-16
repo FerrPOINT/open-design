@@ -60,6 +60,7 @@ import type { DesignSystemDetail, DesignSystemSummary, ProjectTemplate, Surface 
 import styles from './DesignSystemsTab.module.css';
 import { workspaceAnalyticsDimensions } from '../analytics/workspace';
 import type { TrackingWorkspaceScope } from '@open-design/contracts/analytics';
+import { productPath } from '../product-path';
 
 interface Props {
   /** EntryShell parks this mounted tab while another nav surface is visible. */
@@ -461,7 +462,7 @@ export function DesignSystemsTab({
       const scopedWorkspaceIdentity = workspaceIdentityCacheKey(context);
       const cacheKey = `workspace-design-systems-team:${scopedWorkspaceIdentity}`;
       const readTeamIndex = async () => {
-        const res = await fetch('/api/workspace/design-systems/team', {
+        const res = await fetch(productPath('/api/workspace/design-systems/team'), {
           cache: 'no-store',
           headers: workspaceProjectHeaders(context),
         });
@@ -590,7 +591,7 @@ export function DesignSystemsTab({
     setSharingId(system.id);
     notifyActionLoading(loadingLabel);
     try {
-      const res = await fetch(`/api/workspace/design-systems/${encodeURIComponent(system.id)}/share`, {
+      const res = await fetch(productPath(`/api/workspace/design-systems/${encodeURIComponent(system.id)}/share`), {
         method: 'POST',
         headers: workspaceProjectHeaders(context),
       });
@@ -655,7 +656,7 @@ export function DesignSystemsTab({
     const startedAt = performance.now();
     notifyActionLoading(t('dsManager.unshareFromTeam'));
     try {
-      const res = await fetch(`/api/workspace/design-systems/${encodeURIComponent(system.id)}/share`, {
+      const res = await fetch(productPath(`/api/workspace/design-systems/${encodeURIComponent(system.id)}/share`), {
         method: 'DELETE',
         headers: workspaceProjectHeaders(context),
       });

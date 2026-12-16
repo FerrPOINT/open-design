@@ -283,6 +283,7 @@ import type {
   PromptTemplateSummary,
   SkillSummary,
 } from './types';
+import { productPath } from './product-path';
 
 type AppCreateProjectInput = Omit<CreateInput, 'metadata'> & {
   metadata?: CreateInput['metadata'];
@@ -737,7 +738,7 @@ async function pullTeamSharedProjectIfAvailable(
     return { catalogAvailable: true, isTeamShared: false, pulled: false };
   }
   try {
-    const pullResponse = await fetch(`/api/projects/${encodeURIComponent(projectId)}/collab/pull`, {
+    const pullResponse = await fetch(productPath(`/api/projects/${encodeURIComponent(projectId)}/collab/pull`), {
       method: 'POST',
       headers: workspaceProjectHeaders(workspaceContext),
     });
@@ -2153,7 +2154,7 @@ function AppInner({ platformSubject }: AppProps) {
     const body = activeProjectId
       ? { projectId: activeProjectId, fileName: activeFileName }
       : { active: false };
-    fetch('/api/active', {
+    fetch(productPath('/api/active'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),

@@ -9,6 +9,7 @@ import { ShareNoticeRow } from './ShareNoticeRow';
 import { ShareErrorRow } from './ShareErrorRow';
 import { ShareButton } from './ShareButton';
 import styles from './CommentSyncBanner.module.css';
+import { productPath } from '../../product-path';
 
 /** The design's `.notice .secondary` retry glyph (K5 and the backfill/align retry rows). */
 function RetryIcon() {
@@ -57,7 +58,7 @@ export function CommentSyncBanner({ projectId, workspaceContext, filePath, inclu
     if (!projectId || !filePath || retrying) return;
     setRetrying(true);
     try {
-      const response = await fetch(`/api/projects/${encodeURIComponent(projectId)}/comment-sync-state?filePath=${encodeURIComponent(filePath)}`, {
+      const response = await fetch(productPath(`/api/projects/${encodeURIComponent(projectId)}/comment-sync-state?filePath=${encodeURIComponent(filePath)}`), {
         method: 'POST', cache: 'no-store', headers: retryHeaders,
       });
       if (!response.ok) throw new Error(`Comment backfill retry failed: ${response.status}`);
@@ -73,7 +74,7 @@ export function CommentSyncBanner({ projectId, workspaceContext, filePath, inclu
     if (!projectId || retrying) return;
     setRetrying(true);
     try {
-      await fetch(`/api/projects/${encodeURIComponent(projectId)}/comments/align`, {
+      await fetch(productPath(`/api/projects/${encodeURIComponent(projectId)}/comments/align`), {
         method: 'POST', cache: 'no-store', headers: retryHeaders,
       });
     } catch {

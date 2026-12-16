@@ -176,6 +176,7 @@ import { AnimatePresence } from 'motion/react';
 import type { ChatMessage } from '../types';
 import { runProgressSteps } from '../runtime/run-progress';
 import type { CommentSendResult } from './comment-send-result';
+import { productPath } from '../product-path';
 
 type TranslateFn = (key: keyof Dict, vars?: Record<string, string | number>) => string;
 
@@ -5234,7 +5235,7 @@ function DesignSystemProjectPanel({
     };
   }, [manifestCacheBustKey, manifestFileName, manifestReadFailedLabel, projectId, system.id]);
   const fontFiles = allFileNames.filter((name) =>
-    /\.(otf|ttf|woff|woff2)$/i.test(name) || name.toLowerCase().includes('/fonts/'),
+    /\.(otf|ttf|woff|woff2)$/i.test(name) || name.toLowerCase().includes(productPath('/fonts/')),
   );
   const githubEvidence = designSystemGithubEvidenceState(system, allFileNames);
   const sections = buildDesignSystemReviewSections(allFileNames, fileByName, cardManifest);
@@ -6090,7 +6091,7 @@ function isDesignSystemRawAssetFile(path: string): boolean {
     || path.startsWith('public/')
     || path.includes('/assets/')
     || path.includes('/src/assets/')
-    || path.includes('/fonts/')
+    || path.includes(productPath('/fonts/'))
     || path.includes('/logos/');
 }
 
@@ -6406,7 +6407,7 @@ function isDesignSystemAssetFile(name: string): boolean {
     || path.startsWith('public/')
     || path.includes('/assets/')
     || path.includes('/src/assets/')
-    || path.includes('/fonts/')
+    || path.includes(productPath('/fonts/'))
     || path.includes('/icons/')
     || path.includes('/logos/')
     || DESIGN_SYSTEM_IMAGE_OR_FONT_EXTENSIONS.test(path);

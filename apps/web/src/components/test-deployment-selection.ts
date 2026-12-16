@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { TestRuntimeDeploymentCatalogPage } from "@open-design/contracts/api/touchpointTestRuntime";
 import { emitWebTouchpointDiagnostic } from "./touchpoint-component";
 import type { TouchpointStaticAction } from "./touchpoint-static-actions";
+import { productPath } from '../product-path';
 
 export const TEST_CAMPAIGN_PLACEMENTS = [
 	"opend.home.account-badge",
@@ -188,7 +189,7 @@ export function useTestDeploymentSelection({
 				let catalogCompleteness: SelectionState["catalogCompleteness"] = "complete";
 				do {
 					const query = cursor === null ? "" : `?${new URLSearchParams({ cursor })}`;
-					const response = await fetch(`/api/touchpoints/test-runtime/deployments${query}`, {
+					const response = await fetch(productPath(`/api/touchpoints/test-runtime/deployments${query}`), {
 						cache: "no-store",
 						signal: controller.signal,
 					});

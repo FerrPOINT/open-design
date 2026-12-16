@@ -38,6 +38,7 @@ import {
   isFirstSession,
 } from './identity';
 import { randomUUID } from '../utils/uuid';
+import { productPath } from '../product-path';
 
 interface AnalyticsContextValue {
   // The track helper accepts any event/props pair; per-event safety is
@@ -105,7 +106,7 @@ async function loadRuntimeAppVersion(): Promise<string | null> {
   if (!runtimeAppVersionPromise) {
     runtimeAppVersionPromise = (async () => {
       try {
-        const res = await fetch('/api/version');
+        const res = await fetch(productPath('/api/version'));
         if (!res.ok) return null;
         const body = (await res.json()) as {
           version?: { version?: string; channel?: string };

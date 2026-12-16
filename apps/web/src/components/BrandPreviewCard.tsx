@@ -26,6 +26,7 @@ import {
   workspaceResourceReadIdentityKey,
 } from '../collab/workspace-identity';
 import styles from './BrandPreviewCard.module.css';
+import { productPath } from '../product-path';
 
 // Re-exports preserving the previous public surface of this module.
 export { hostnameOf, fontStack, isLightHex } from '../runtime/design-kit';
@@ -90,7 +91,7 @@ export function BrandPreviewCard({
       if (onApplyDesignSystem) {
         onApplyDesignSystem(designSystemId);
       } else {
-        await fetch('/api/app-config', {
+        await fetch(productPath('/api/app-config'), {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ designSystemId }),
@@ -145,7 +146,7 @@ export function BrandPreviewCard({
     }
     setBusy(true);
     try {
-      const response = await fetch(`/api/brands/${encodeURIComponent(meta.id)}`, {
+      const response = await fetch(productPath(`/api/brands/${encodeURIComponent(meta.id)}`), {
         method: 'DELETE',
         ...(mutationWorkspaceContext
           ? { headers: workspaceProjectHeaders(mutationWorkspaceContext) }

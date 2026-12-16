@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { PdlcInferenceStatus } from '@open-design/contracts';
 import { useI18n } from '../i18n';
+import { productPath } from '../product-path';
 
 const Access = createContext<PdlcInferenceStatus | null>(null);
 export function usePdlcInference(): PdlcInferenceStatus | null { return useContext(Access); }
@@ -12,7 +13,7 @@ export function InferenceAccess({ children }: { children: ReactNode }) {
   const retry = useCallback(() => { setStatus(null); setAttempt(value => value + 1); }, []);
   useEffect(() => {
     const controller = new AbortController();
-    void fetch('/api/pdlc/inference/status', { credentials: 'same-origin', redirect: 'error', cache: 'no-store',
+    void fetch(productPath('/api/pdlc/inference/status'), { credentials: 'same-origin', redirect: 'error', cache: 'no-store',
       signal: AbortSignal.any([controller.signal, AbortSignal.timeout(7000)]) }).then(async response => {
       if (!response.ok) throw new Error('Access check failed');
       const value = await response.json() as PdlcInferenceStatus;

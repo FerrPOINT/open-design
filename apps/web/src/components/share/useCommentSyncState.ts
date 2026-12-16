@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { CommentSyncState, WorkspaceCollabContext } from '@open-design/contracts';
 import { currentWorkspaceAccountGeneration, workspaceAccountScopedCacheKey, workspaceProjectHeaders } from '../../collab/workspace-identity';
 import { AMR_LOGIN_STATUS_EVENT } from '../amrLoginPolling';
+import { productPath } from '../../product-path';
 
 const COMMENT_SYNC_STATUS_CHANGED_EVENT = 'od:comment-sync-status-changed';
 
@@ -60,7 +61,7 @@ export function useCommentSyncState(
         let value: unknown;
         try {
           const query = filePath ? `?filePath=${encodeURIComponent(filePath)}` : '';
-          const response = await fetch(`/api/projects/${encodeURIComponent(projectId)}/comment-sync-state${query}`, {
+          const response = await fetch(productPath(`/api/projects/${encodeURIComponent(projectId)}/comment-sync-state${query}`), {
             cache: 'no-store', signal: controller?.signal,
             ...(context ? { headers: workspaceProjectHeaders(context) } : {}),
           });

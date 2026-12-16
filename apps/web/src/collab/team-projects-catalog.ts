@@ -35,6 +35,7 @@ import {
   workspaceIdentityCacheKey,
   workspaceProjectHeaders,
 } from './workspace-identity';
+import { productPath } from '../product-path';
 
 let refreshEventSequence = 0;
 let refreshEventTokens = new WeakMap<object, number>();
@@ -244,7 +245,7 @@ export async function fetchTeamProjectsCatalog(
     + `:generation:${options.requestGeneration ?? 'verified'}`
     + `:target:${options.cacheDiscriminator ?? 'catalog'}`;
   const run = async (): Promise<TeamProject[]> => {
-    const response = await fetch('/api/workspace/projects/team', {
+    const response = await fetch(productPath('/api/workspace/projects/team'), {
       headers: workspaceProjectHeaders(options.context),
     });
     if (!response.ok) throw new Error(`team-projects ${response.status}`);

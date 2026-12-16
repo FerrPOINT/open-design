@@ -1,7 +1,8 @@
 import type { AgentCompanionSetupResponse } from '@open-design/contracts';
+import { productPath } from '../product-path';
 
 export async function installDeepSeekHarnessCompanion(): Promise<AgentCompanionSetupResponse> {
-  const response = await fetch('/api/agents/deepseek-harness/companion/install', {
+  const response = await fetch(productPath('/api/agents/deepseek-harness/companion/install'), {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: '{}',

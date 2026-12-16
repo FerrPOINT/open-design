@@ -33,6 +33,7 @@ import {
   stableAnalyticsErrorCode,
   workspaceAnalyticsDimensions,
 } from '../analytics/workspace';
+import { productPath } from '../product-path';
 
 const ROLE_OPTIONS = ['admin', 'member'] as const;
 
@@ -259,7 +260,7 @@ export function InviteDialog({
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch('/api/workspace/invite', {
+      const res = await fetch(productPath('/api/workspace/invite'), {
         method: 'POST',
         headers: {
           'content-type': 'application/json',
@@ -521,16 +522,16 @@ export function InviteDialog({
           <span className="entry-invite__art-glow" />
           <div className="entry-invite__art-cluster">
             <span className="entry-invite__art-avatar">
-              <img src="/team-avatars/a2.png" alt="" />
+              <img src={productPath("/team-avatars/a2.png")} alt="" />
             </span>
             <span className="entry-invite__art-avatar">
-              <img src="/team-avatars/a1.png" alt="" />
+              <img src={productPath("/team-avatars/a1.png")} alt="" />
             </span>
             <span className="entry-invite__art-avatar">
-              <img src="/team-avatars/a4.png" alt="" />
+              <img src={productPath("/team-avatars/a4.png")} alt="" />
             </span>
             <span className="entry-invite__art-avatar">
-              <img src="/team-avatars/a6.png" alt="" />
+              <img src={productPath("/team-avatars/a6.png")} alt="" />
             </span>
             <span className="entry-invite__art-avatar entry-invite__art-avatar--invite">
               <Icon name="plus" size={26} />

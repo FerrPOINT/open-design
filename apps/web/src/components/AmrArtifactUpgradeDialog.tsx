@@ -12,6 +12,7 @@ import {
 import { amrPlansUrlForProfile } from '../runtime/amr-guidance';
 import { Icon, type IconName } from './Icon';
 import styles from './AmrArtifactUpgradeDialog.module.css';
+import { productPath } from '../product-path';
 
 interface Props {
   profile: string | null;
@@ -195,7 +196,7 @@ export function AmrArtifactUpgradeDialog({
       <div className={styles.visual} aria-hidden="true">
         <img
           className={styles.visualImage}
-          src="/upgrade/creative-capacity-warm.jpg"
+          src={productPath("/upgrade/creative-capacity-warm.jpg")}
           alt=""
           width={575}
           height={900}

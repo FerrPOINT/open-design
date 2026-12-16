@@ -6,9 +6,9 @@ OpenDesign поставляется одной общей студией на о
 пользователями и сессиями, Base UI — общей оболочкой и навигационным протоколом.
 Локальные проекты upstream остаются общими ресурсами доверенной студии;
 интеграция не вводит личные проекты, приглашения или новые роли.
-Допуск к приложению проверяется через действующий `/auth/access`, включая
-application key `open-design`. Доступ к студии подразумевает работу с её общими
-проектами и агентными инструментами. Это не sandbox для недоверенных исполнителей.
+Допуск браузерного пользователя проверяется по `application_access` из
+`GET /auth/me`, включая application key `open-design`. Доступ к студии включает
+её общие проекты и агентные инструменты. Это не sandbox для недоверенных исполнителей.
 
 Cloud/Vela membership не выводится из identity PDLC. Серверная Cloud-сессия
 upstream не является личной сессией каждого вошедшего пользователя PDLC.
@@ -26,6 +26,7 @@ upstream sandbox mode: перед установкой оператор опре
 | `OD_PDLC_AUTH_ISSUER` | Точный публичный issuer Central Auth |
 | `OD_PDLC_CLIENT_ID` | Зарегистрированный OIDC client ID |
 | `OD_PDLC_PUBLIC_ORIGIN` | Собственный origin web/API OpenDesign |
+| `OD_WEB_BASE_PATH` | Путь установки, например `/design`. Задаётся при сборке Docker-образа и сохраняется в нём для daemon |
 | `OD_PDLC_HOST_ORIGIN` | Необязательный origin persistent host Base |
 | `OD_PDLC_CATALOG_URL` | Необязательный публичный runtime catalog Admin |
 | `OD_PDLC_BRANDING_URL` | Необязательный published runtime branding Admin |
@@ -53,7 +54,7 @@ Frontend получает только публичную конфигураци
 
 | Владелец | Изменение |
 | --- | --- |
-| Central Auth | Добавить точный client ID и `OD_PDLC_PUBLIC_ORIGIN` + `/sso/callback` в `AUTH_OIDC_CLIENTS_JSON`, сохранив существующие clients |
+| Central Auth | Добавить точный client ID и `OD_PDLC_PUBLIC_ORIGIN` + `OD_WEB_BASE_PATH` + `/sso/callback` в `AUTH_OIDC_CLIENTS_JSON` |
 | Central Auth | Добавить `{ "key": "open-design", "label": "OpenDesign" }` в `AUTH_ADDITIONAL_TOKEN_SERVICES_JSON`, сохранив существующий каталог |
 | Central Auth / Admin | При включённом application access предоставить нужным пользователям доступ `open-design` штатным управлением; роль из JWT не заменяет свежий proof |
 | Admin | Создать и одобрить declaration `open-design` с `health.read`, `ui.render`, проверенным integration URL и `public_ui_url`; каталог не содержит credentials |
@@ -74,20 +75,23 @@ origins, проверить свободный path и объединить за
 Браузер использует JWT с настоящим SID; PAT проходит отдельную introspection
 без фиктивной браузерной сессии. Подробности — в разделе CLI и MCP ниже.
 
-Нужен совместимый Central Auth с browser SID, `/auth/access` и CORS для
-зарегистрированного callback origin. Наличие `/health` и JWKS у старой версии
-Auth не доказывает этот контракт. Отсутствующий owner endpoint закрывает доступ
-с `503`; legacy shared token не становится обходом. Для legacy Auth совместимость
-поставляется отдельным узким backport с сохранением БД, signing keys и SDK pin.
+Central Auth выдаёт браузерный JWT с аудиторией `pdlc` и claim `sid`.
+Для зарегистрированного callback origin требуется CORS. Актуальный профиль
+включает `application_access`. При отсутствии подтверждения допуск закрывается.
 
 ## Поведение авторизации
 
-Access token хранится в памяти frontend. Daemon создаёт непрозрачную HttpOnly,
-SameSite=Lax cookie-привязку; при HTTPS используется Secure и префикс `__Host-`.
-Cookie name зависит от issuer и собственного origin, поскольку порты сами по
-себе не изолируют cookies. Привязка не является отдельной системой сессий:
-каждый защищённый запрос проверяется через JWKS и актуальные `/auth/access` и
-`/auth/me` Central Auth. Restart требует восстановления через общий PKCE flow.
+Access token хранится в памяти frontend. Daemon создаёт непрозрачную cookie
+привязки с `HttpOnly`, `SameSite=Lax` и путём установки. При HTTPS он задаёт
+`Secure` и использует префикс `__Secure-` для `/design`, `__Host-` для `/`.
+Имя cookie зависит от issuer, публичного origin и пути установки. Каждый
+защищённый запрос проверяется через JWKS и актуальный `/auth/me` Central Auth.
+После перезапуска привязка восстанавливается через PKCE.
+
+Проверка допуска интерфейсом запрашивает `GET /api/pdlc/session` на origin
+OpenDesign. Daemon проверяет пользователя и возвращает полученный от Central
+Auth `application_access` с исходным сроком действия. Так браузер и daemon
+работают с одним контрактом допуска.
 
 Повторный PKCE exchange с тем же SID/subject обновляет credential существующей
 привязки и сохраняет текущие streams/runs. Другой SID или subject отзывает

@@ -5,6 +5,7 @@ import type {
   WorkspaceBillingPreflight,
 } from '@open-design/contracts';
 import { fetchAmrWalletSnapshot } from '../providers/daemon';
+import { productPath } from '../product-path';
 
 // Wallet balance is display data, not proof that a run cannot be funded.
 // Coding Plan, free models and automatic recharge are decided by Link.
@@ -160,7 +161,7 @@ async function fetchWorkspaceWalletSnapshot(
   const includePreflight = options.includePreflight === true;
   const modelId = includePreflight ? options.modelId?.trim() : undefined;
   const response = await fetch(
-    `/api/workspace/billing?scope=workspace&workspaceId=${encodeURIComponent(workspaceId)}&freshness=authoritative${includePreflight ? '&includePreflight=1' : ''}${modelId ? `&modelId=${encodeURIComponent(modelId)}` : ''}`,
+    productPath(`/api/workspace/billing?scope=workspace&workspaceId=${encodeURIComponent(workspaceId)}&freshness=authoritative${includePreflight ? '&includePreflight=1' : ''}${modelId ? `&modelId=${encodeURIComponent(modelId)}` : ''}`),
     { cache: 'no-store' },
   );
   if (!response.ok) return null;

@@ -15,6 +15,7 @@ import type {
 } from '@open-design/contracts';
 import { useT } from '../i18n';
 import { toastSlideUp } from '../motion';
+import { productPath } from '../product-path';
 
 interface ActiveToast {
   key: number;
@@ -108,7 +109,7 @@ export function MemoryToast({
     // Guard for environments without EventSource (jsdom in tests, SSR).
     // The toast is purely a UX nicety; no SSE just means no auto-pop-up.
     if (typeof EventSource === 'undefined') return;
-    const es = new EventSource('/api/memory/events');
+    const es = new EventSource(productPath('/api/memory/events'));
     es.addEventListener('change', (raw) => {
       try {
         const event = JSON.parse((raw as MessageEvent).data) as MemoryChangeEvent;

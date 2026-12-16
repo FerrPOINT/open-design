@@ -7,6 +7,7 @@ import { useSyncExternalStore } from 'react';
 import { getPlatformProduct } from '@pdlc/ui/platform';
 import { navigationTiming, navigationPage, observeNavigation } from './observability/navigation-timing';
 import { LIBRARY_UI_VISIBLE } from './features/libraryUi';
+import { localProductPath, productPath } from './product-path';
 
 // Entry-shell sub-views. The home/project landing renders one of three
 // columns and each sub-view now owns a top-level path so the browser
@@ -75,7 +76,7 @@ export type Route =
   | { kind: 'community' };
 
 export function parseRoute(pathname: string): Route {
-  const parts = pathname.replace(/\/+$/, '').split('/').filter(Boolean);
+  const parts = localProductPath(pathname).replace(/\/+$/, '').split('/').filter(Boolean);
   if (parts.length === 0) return { kind: 'home', view: 'home' };
   if (parts[0] === 'onboarding') {
     return { kind: 'home', view: 'onboarding' };
@@ -450,7 +451,8 @@ interface NavigationOptions {
 
 const embeddedEntries: string[] = [];
 
-function commitPath(target: string, opts: NavigationOptions = {}, hostReplace = opts.replace): void {
+function commitPath(path: string, opts: NavigationOptions = {}, hostReplace = opts.replace): void {
+  const target = productPath(path);
   const current = window.location.pathname + window.location.search + window.location.hash;
   if (target === current) { observeNavigation(() => opts.onCancel?.('same_route')); return; }
   const index = readHistoryIndex();

@@ -1,3 +1,4 @@
+import { productPath } from '../../product-path';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { WorkspaceCollabContext } from '@open-design/contracts';
 
@@ -194,7 +195,7 @@ function ResolvedCritiqueTheaterMount({
     // `interruptPending` so the user can retry, and the real SSE
     // terminal event the daemon emits later still wins.
     const fetcher = fetchInterrupt ?? ((url, init) => fetch(url, init));
-    const url = `/api/projects/${encodeURIComponent(projectId)}/critique/${encodeURIComponent(runId)}/interrupt`;
+    const url = productPath(`/api/projects/${encodeURIComponent(projectId)}/critique/${encodeURIComponent(runId)}/interrupt`);
     fetcher(url, {
       method: 'POST',
       ...(workspaceContext

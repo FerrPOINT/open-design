@@ -34,6 +34,7 @@ import { Icon } from '../Icon';
 import { useT } from '../../i18n';
 import { chatSeam } from './ChatRoot';
 import styles from './AmrOwnerTopUpDialog.module.css';
+import { productPath } from '../../product-path';
 
 export interface AmrOwnerTopUpDialogProps {
   /** 关掉:任务留在队列里,和今天的「暂不需要」一样。 */
@@ -140,7 +141,7 @@ export function AmrOwnerTopUpDialog({
         <div className={styles.banner} aria-hidden>
           <img
             className={styles.bannerImage}
-            src="/upgrade/cloud-signin-aurora.jpg"
+            src={productPath("/upgrade/cloud-signin-aurora.jpg")}
             alt=""
             width={1680}
             height={720}

@@ -23,6 +23,7 @@ import { useWorkspaceContext } from '../collab/useWorkspaceContext';
 import { useAnalytics } from '../analytics/provider';
 import { trackCommunityTemplateClick, trackPageView } from '../analytics/events';
 import { workspaceAnalyticsDimensions } from '../analytics/workspace';
+import { productPath } from '../product-path';
 
 export interface CommunityTemplateUseTarget {
   templateId: string;
@@ -500,7 +501,7 @@ export function CommunityView({ onRemixTemplate, onUsePrompt, onUsePlugin }: Com
           <p>{t('community.emptyBody')}</p>
           <img
             className="community-template-view__no-results-mark"
-            src="/community-empty-mark.svg"
+            src={productPath("/community-empty-mark.svg")}
             alt=""
             aria-hidden
           />

@@ -20,6 +20,7 @@ import {
 import { AmrLoginPill } from './AmrLoginPill';
 import { Icon } from './Icon';
 import styles from './AmrBalanceDialog.module.css';
+import { productPath } from '../product-path';
 
 /** How often the post-recharge funding watch polls. Overlapping ticks are
  * skipped so a stalled preflight cannot stack HTTP or Vela work. */
@@ -258,7 +259,7 @@ export function AmrBalanceDialog({
       <div className={styles.banner}>
         <img
           className={styles.bannerImage}
-          src="/upgrade/cloud-signin-aurora.jpg"
+          src={productPath("/upgrade/cloud-signin-aurora.jpg")}
           alt=""
           width={1680}
           height={720}

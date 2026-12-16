@@ -40,6 +40,7 @@ import {
   loadPluginSkillDescriptions,
   normalizePluginSkillAssetPath,
 } from '../runtime/plugin-skill-descriptions';
+import { productPath } from '../product-path';
 
 interface Props {
   pluginId: string;
@@ -209,7 +210,7 @@ export function PluginDetailView(props: Props) {
   useEffect(() => {
     if (!pluginWorkspaceContextReady) return;
     let cancelled = false;
-    void fetch(`/api/plugins/${encodeURIComponent(props.pluginId)}`, {
+    void fetch(productPath(`/api/plugins/${encodeURIComponent(props.pluginId)}`), {
       ...(pluginWorkspaceContext
         ? { headers: workspaceProjectHeaders(pluginWorkspaceContext) }
         : {}),

@@ -55,6 +55,7 @@ import { useT } from '../i18n';
 import { useWorkspaceContext } from '../collab/useWorkspaceContext';
 import { workspaceIdentityCacheKey } from '../collab/workspace-identity';
 import { resolveProjectWorkspaceContext } from '../collab/useProjectWorkspaceScope';
+import { productPath } from '../product-path';
 
 type Translate = ReturnType<typeof useT>;
 
@@ -655,7 +656,7 @@ export function LibrarySection({ active, onOpenProject }: Props) {
     };
 
     try {
-      es = new EventSource('/api/library/events');
+      es = new EventSource(productPath('/api/library/events'));
       const onIngest = (ev: MessageEvent) => {
         const id = parseEventAssetId(ev.data);
         if (id) pendingIngest.add(id);

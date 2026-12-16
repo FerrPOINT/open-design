@@ -33,6 +33,7 @@ import {
   workspaceResourceUrl,
 } from '../collab/workspace-identity';
 import { sourceHasLegacyDeckScreenSlides } from './deck-slide-structure';
+import { productPath } from '../product-path';
 
 // Re-exported so app components can gate desktop-only export paths without
 // importing the host package directly.
@@ -123,7 +124,7 @@ export async function exportProjectAsHtml(opts: {
   versionId?: string;
   workspaceContext?: WorkspaceCollabContext | null;
 }): Promise<DownloadExportResult> {
-  const url = `/api/projects/${encodeURIComponent(opts.projectId)}/export/html`;
+  const url = productPath(`/api/projects/${encodeURIComponent(opts.projectId)}/export/html`);
   const resp = await fetch(url, {
     method: 'POST',
     headers: {
@@ -814,7 +815,7 @@ export async function exportProjectAsPdf(opts: {
   workspaceContext?: WorkspaceCollabContext | null;
 }): Promise<ProjectPdfExportResult> {
   try {
-    const resp = await fetch(`/api/projects/${encodeURIComponent(opts.projectId)}/export/pdf`, {
+    const resp = await fetch(productPath(`/api/projects/${encodeURIComponent(opts.projectId)}/export/pdf`), {
       body: JSON.stringify({
         deck: opts.deck,
         fileName: opts.filePath,
@@ -913,7 +914,7 @@ export async function exportProjectAsZip(opts: {
       .join('/');
     const query = new URLSearchParams({ inline: '1', versionId: opts.versionId });
     try {
-      const url = `/api/projects/${encodeURIComponent(opts.projectId)}/export/${segments}?${query.toString()}`;
+      const url = productPath(`/api/projects/${encodeURIComponent(opts.projectId)}/export/${segments}?${query.toString()}`);
       const resp = opts.workspaceContext
         ? await fetch(url, {
             headers: workspaceProjectHeaders(opts.workspaceContext),
@@ -927,9 +928,9 @@ export async function exportProjectAsZip(opts: {
     }
   }
   const root = archiveRootFromFilePath(opts.filePath);
-  const url = `/api/projects/${encodeURIComponent(opts.projectId)}/archive${
+  const url = productPath(`/api/projects/${encodeURIComponent(opts.projectId)}/archive${
     root ? `?root=${encodeURIComponent(root)}` : ''
-  }`;
+  }`);
   try {
     const resp = opts.workspaceContext
       ? await fetch(url, {
@@ -994,7 +995,7 @@ export async function exportProjectAsPptx(opts: {
 }): Promise<ProjectScreenshotExportResult> {
   const format = opts.format ?? 'pptx';
   const path = format === 'pdf' ? 'export/pdf-image' : 'export/pptx';
-  const url = `/api/projects/${encodeURIComponent(opts.projectId)}/${path}`;
+  const url = productPath(`/api/projects/${encodeURIComponent(opts.projectId)}/${path}`);
   let resp: Response;
   try {
     resp = await fetch(url, {
@@ -1168,7 +1169,7 @@ export async function exportProjectImageDataUrl(opts: {
   versionId?: string;
   workspaceContext?: WorkspaceCollabContext | null;
 }): Promise<ProjectImageExportResult> {
-  const url = `/api/projects/${encodeURIComponent(opts.projectId)}/export/image`;
+  const url = productPath(`/api/projects/${encodeURIComponent(opts.projectId)}/export/image`);
   let resp: Response;
   try {
     resp = await fetch(url, {
@@ -1285,9 +1286,9 @@ export async function downloadProjectArchive(opts: {
   workspaceContext?: WorkspaceCollabContext | null;
 }): Promise<boolean> {
   const root = opts.root?.replace(/^\/+|\/+$/g, '') ?? '';
-  const url = `/api/projects/${encodeURIComponent(opts.projectId)}/archive${
+  const url = productPath(`/api/projects/${encodeURIComponent(opts.projectId)}/archive${
     root ? `?root=${encodeURIComponent(root)}` : ''
-  }`;
+  }`);
   try {
     const resp = opts.workspaceContext
       ? await fetch(url, {

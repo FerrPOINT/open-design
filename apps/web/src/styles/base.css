@@ -2,7 +2,7 @@
 
 @font-face {
   font-family: "Albert Sans";
-  src: url("/fonts/AlbertSans-VariableFont_wght.ttf") format("truetype");
+  src: url("../../public/fonts/AlbertSans-VariableFont_wght.ttf") format("truetype");
   font-display: swap;
   font-style: normal;
   font-weight: 100 900;
@@ -10,7 +10,7 @@
 
 @font-face {
   font-family: "Albert Sans";
-  src: url("/fonts/AlbertSans-Italic-VariableFont_wght.ttf") format("truetype");
+  src: url("../../public/fonts/AlbertSans-Italic-VariableFont_wght.ttf") format("truetype");
   font-display: swap;
   font-style: italic;
   font-weight: 100 900;
@@ -34,7 +34,7 @@
  */
 @font-face {
   font-family: "JiduMono Pro";
-  src: url("/fonts/JiduMonoPro-Regular.otf") format("opentype");
+  src: url("../../public/fonts/JiduMonoPro-Regular.otf") format("opentype");
   font-display: swap;
   font-style: normal;
   font-weight: 500;

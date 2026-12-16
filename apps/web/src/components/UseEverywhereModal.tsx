@@ -28,6 +28,7 @@ import {
   type CodeSnippet,
   type GuideSection,
 } from './use-everywhere/sections';
+import { productPath } from '../product-path';
 
 // Map GuideSection.id ('cli' / 'mcp' / 'http' / 'skills') to the analytics
 // element vocabulary defined in `IntegrationsUseEverywhereTabClickProps`.
@@ -156,7 +157,7 @@ export function UseEverywhereGuidePanel({
 
   function loadMcpInstallInfo(): Promise<AgentGuideMcpInstallInfo | null> {
     if (!mcpInstallInfoRequestRef.current) {
-      mcpInstallInfoRequestRef.current = fetch('/api/mcp/install-info')
+      mcpInstallInfoRequestRef.current = fetch(productPath('/api/mcp/install-info'))
         .then(async (res) => {
           if (!res.ok) throw new Error(`daemon ${res.status}`);
           const data = (await res.json()) as unknown;

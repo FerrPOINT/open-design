@@ -444,6 +444,7 @@ import {
 } from '../lib/resolve-finalize-request';
 import type { CommentSendResult } from './comment-send-result';
 import { projectReadOnlyClaim } from './project-readonly-claim';
+import { productPath } from '../product-path';
 
 type BrandBrowserSnapshot =
   | { status: 'ready'; html: string; css: string; baseUrl: string }
@@ -10825,7 +10826,7 @@ export function ProjectView({
           : undefined;
         if (userText.length > 0) {
           try {
-            await fetch('/api/memory/extract', {
+            await fetch(productPath('/api/memory/extract'), {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({

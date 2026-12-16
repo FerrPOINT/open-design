@@ -48,6 +48,7 @@ import {
   CUSTOM_MODEL_SENTINEL,
   SearchableModelSelect,
 } from './modelOptions';
+import { productPath } from '../product-path';
 
 interface Props {
   mode: ExecMode;
@@ -161,7 +162,7 @@ function cliAgentLabel(agentId: string | null | undefined): string | null {
 
 async function fetchMemoryExtraction(): Promise<MemoryExtractionMaskedConfig | null> {
   try {
-    const resp = await fetch('/api/memory');
+    const resp = await fetch(productPath('/api/memory'));
     if (!resp.ok) return null;
     const json = (await resp.json()) as MemoryListResponse;
     return json.extraction ?? null;
@@ -173,7 +174,7 @@ async function fetchMemoryExtraction(): Promise<MemoryExtractionMaskedConfig | n
 async function saveMemoryExtraction(
   extraction: MemoryExtractionConfigShape | null,
 ): Promise<MemoryExtractionMaskedConfig | null | undefined> {
-  const resp = await fetch('/api/memory/config', {
+  const resp = await fetch(productPath('/api/memory/config'), {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ extraction }),

@@ -195,8 +195,15 @@ export function cmsHostReleaseFingerprint(
   ).digest('hex')}`;
 }
 
+const productBasePath = process.env.OD_WEB_BASE_PATH ?? '';
+if (productBasePath && !/^\/[a-z\d-]+(?:\/[a-z\d-]+)*$/.test(productBasePath)) {
+  throw new Error('OD_WEB_BASE_PATH must be a mount path such as /design');
+}
+
 const nextConfig: NextConfig = {
+  basePath: productBasePath,
   env: {
+    NEXT_PUBLIC_OD_WEB_BASE_PATH: productBasePath,
     // Embedded in the client at build time. Packaged servers use the already
     // compiled client and need not retain source files to load this config.
     NEXT_PUBLIC_CMS_HOST_RELEASE: existsSync(resolve(WEB_ROOT, 'src/components/touchpoint-component.ts'))

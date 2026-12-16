@@ -7,6 +7,7 @@ import { workspaceProjectHeaders } from './workspace-identity';
 import { PresenceBar } from './PresenceBar';
 import { CommentDriftDemo } from './CommentDriftDemo';
 import styles from './CollabDemoView.module.css';
+import { productPath } from '../product-path';
 
 const ROLES: CollabMemberRole[] = ['owner', 'admin', 'member'];
 
@@ -72,7 +73,7 @@ export function CollabDemoView({ projectId }: { projectId: string | null }) {
   const shareToTeam = async () => {
     if (!activeProjectId || !workspaceContext) return;
     const requestContext = workspaceContext;
-    await fetch(`/api/projects/${encodeURIComponent(activeProjectId)}/collab/sync-intent`, {
+    await fetch(productPath(`/api/projects/${encodeURIComponent(activeProjectId)}/collab/sync-intent`), {
       method: 'POST',
       headers: {
         'content-type': 'application/json',

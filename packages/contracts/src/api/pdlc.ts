@@ -3,6 +3,7 @@ export interface PdlcConfiguration {
   issuer: string;
   clientId: string;
   publicOrigin: string;
+  basePath?: string;
   hostOrigin: string | null;
   catalogUrl: string | null;
   brandingUrl?: string | null;

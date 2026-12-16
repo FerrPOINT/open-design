@@ -15,6 +15,7 @@ import { Icon } from './Icon';
 import { useT } from '../i18n';
 import type { Dict } from '../i18n/types';
 import styles from './MemoryProfilePanel.module.css';
+import { productPath } from '../product-path';
 
 // Ordered profile fields. Each `label` is the human key written to the body
 // (`- <label>: <value>`); the `labelKey` is its localized caption. The labels
@@ -77,7 +78,7 @@ export function MemoryProfilePanel({ enabled }: { enabled: boolean }) {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const resp = await fetch(`/api/memory/${encodeURIComponent(PROFILE_MEMORY_ID)}`);
+      const resp = await fetch(productPath(`/api/memory/${encodeURIComponent(PROFILE_MEMORY_ID)}`));
       if (resp.status === 404) {
         setValues({});
         return;
@@ -100,7 +101,7 @@ export function MemoryProfilePanel({ enabled }: { enabled: boolean }) {
     setBusy(true);
     setSaved(false);
     try {
-      const resp = await fetch(`/api/memory/${encodeURIComponent(PROFILE_MEMORY_ID)}`, {
+      const resp = await fetch(productPath(`/api/memory/${encodeURIComponent(PROFILE_MEMORY_ID)}`), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

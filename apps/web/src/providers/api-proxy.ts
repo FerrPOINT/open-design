@@ -12,6 +12,7 @@ import { workspaceProjectHeaders } from '../collab/workspace-identity';
 import type { StreamHandlers } from './anthropic';
 import { parseSseFrame } from './sse';
 import { isAnthropicSupportedImagePath } from '../utils/apiProtocol';
+import { productPath } from '../product-path';
 
 /**
  * Optional per-request context that some protocols thread into the
@@ -53,7 +54,7 @@ export async function streamProxyEndpoint(
 
   try {
     const messages = await buildProxyMessages(endpoint, history, context);
-    const resp = await fetch(endpoint, {
+    const resp = await fetch(productPath(endpoint), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

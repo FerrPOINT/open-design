@@ -6,6 +6,7 @@
 
 import type { HostEditorId } from '@open-design/contracts';
 import type { JSX } from 'react';
+import { productPath } from '../product-path';
 
 interface Props {
   editorId: HostEditorId | string;
@@ -58,7 +59,7 @@ const EDITORS: Record<string, EditorVisual> = {
 export function EditorIcon({ editorId, size = 16 }: Props) {
   const image = IMAGE_ICONS[editorId];
   if (image) {
-    const src = `/editor-icons/${editorId}.png`;
+    const src = productPath(`/editor-icons/${editorId}.png`);
     if (image.mono) {
       return (
         <span

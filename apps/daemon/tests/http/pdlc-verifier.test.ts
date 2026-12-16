@@ -13,26 +13,28 @@ describe('Central Auth verification', () => {
   let accessStatus: number;
   let applications: string[];
   let profileSubject: string;
+  let includeApplicationAccess: boolean;
 
   beforeEach(async () => {
     accessStatus = 200; applications = ['open-design']; profileSubject = 'alice';
+    includeApplicationAccess = true;
     const keys = await generateKeyPair('ES256', { extractable: true });
     const jwk = { ...await exportJWK(keys.publicKey), kid: 'test-key', alg: 'ES256' };
     const app = express();
     app.get('/oidc/jwks', (_req, res) => res.json({ keys: [jwk] }));
-    app.get('/auth/access', (_req, res) => {
+    app.get('/auth/me', (_req, res) => {
       const now = Date.now();
       res.setHeader('Cache-Control', 'no-store');
       if (accessStatus !== 200) return res.status(accessStatus).json({ error: 'test refusal' });
       return res.json({
-        schema_version: 1, issuer, subject: 'alice', role: 'user', applications,
-        revision: 1, enforced: true, observed_at: new Date(now).toISOString(),
-        expires_at: new Date(now + 60_000).toISOString(),
+        id: profileSubject, email: 'alice@example.test', display_name: 'Алиса',
+        ...(includeApplicationAccess ? { application_access: {
+          schema_version: 1, issuer, subject: 'alice', role: 'user', applications,
+          revision: 1, enforced: true, observed_at: new Date(now).toISOString(),
+          expires_at: new Date(now + 60_000).toISOString(),
+        }} : {}),
       });
     });
-    app.get('/auth/me', (_req, res) => res.json({
-      id: profileSubject, email: 'alice@example.test', display_name: 'Алиса',
-    }));
     server = app.listen(0, '127.0.0.1');
     await once(server, 'listening');
     issuer = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
@@ -41,7 +43,7 @@ describe('Central Auth verification', () => {
       hostOrigin: null, catalogUrl: null, applicationKey: 'open-design',
     });
     sign = (overrides = {}) => new SignJWT({
-      sub: 'alice', sid: 'central-session', iss: issuer, aud: 'sdlc',
+      sub: 'alice', sid: 'central-session', iss: issuer, aud: 'pdlc',
       exp: Math.floor(Date.now() / 1000) + 120, ...overrides,
     }).setProtectedHeader({ alg: 'ES256', kid: 'test-key' }).sign(keys.privateKey);
   });
@@ -56,12 +58,12 @@ describe('Central Auth verification', () => {
     expect(principal.deadline - performance.now()).toBeLessThanOrEqual(60_000);
     const other = await generateKeyPair('ES256');
     const forged = await new SignJWT({ sub: 'alice', sid: 'session' })
-      .setIssuer(issuer).setAudience('sdlc').setExpirationTime('2m')
+      .setIssuer(issuer).setAudience('pdlc').setExpirationTime('2m')
       .setProtectedHeader({ alg: 'ES256', kid: 'test-key' }).sign(other.privateKey);
     await expect(verify(forged)).rejects.toMatchObject({ status: 401 });
   });
   it('rejects wrong issuer/audience, expiry and a token without a browser session', async () => {
-    for (const overrides of [{ iss: 'https://foreign.example' }, { aud: 'another-service' },
+    for (const overrides of [{ iss: 'https://foreign.example' }, { aud: 'another-service' }, { aud: 'sdlc' },
       { exp: Math.floor(Date.now() / 1000) - 1 }, { sid: undefined }]) {
       await expect(verify(await sign(overrides))).rejects.toMatchObject({ status: 401 });
     }
@@ -81,6 +83,10 @@ describe('Central Auth verification', () => {
   });
   it('refuses a profile belonging to a different subject', async () => {
     profileSubject = 'bob';
+    await expect(verify(await sign())).rejects.toMatchObject({ status: 503 });
+  });
+  it('refuses a profile without a current application-access proof', async () => {
+    includeApplicationAccess = false;
     await expect(verify(await sign())).rejects.toMatchObject({ status: 503 });
   });
   it('uses private Auth transport while verifying the public issuer and admission', async () => {

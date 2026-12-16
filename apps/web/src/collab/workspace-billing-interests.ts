@@ -1,3 +1,4 @@
+import { productPath } from '../product-path';
 import type {
   WorkspaceBillingInterestResponse,
   WorkspaceBillingInterestScope,
@@ -141,7 +142,7 @@ class WorkspaceBillingInterestRegistry {
     const signature = JSON.stringify(interests);
     this.inFlightSignature = signature;
     this.inFlightGeneration = this.generation;
-    const url = `/api/workspace/billing/interests/${encodeURIComponent(this.clientId)}`;
+    const url = productPath(`/api/workspace/billing/interests/${encodeURIComponent(this.clientId)}`);
     this.clearRenewTimer();
     let retryImmediately = false;
     const operation = fetch(
