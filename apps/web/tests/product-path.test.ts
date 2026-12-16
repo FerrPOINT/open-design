@@ -1,8 +1,11 @@
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
+beforeEach(() => {
+  // The shared setup can import this module through the project request client.
+  vi.resetModules();
+});
 afterEach(() => {
   vi.unstubAllEnvs();
-  vi.resetModules();
 });
 
 it('keeps API, asset and project paths within the configured mount', async () => {
