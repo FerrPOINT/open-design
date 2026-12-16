@@ -2,12 +2,12 @@
 import { createHash } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 const integrity = {
-  x64: '7LeMsIfPu1/sEVAUCXRCAk1htCKdRKmrPR5lQvG9NCkxoerpQE6m89eJTRqDQrYWUcHWtVmqo0fwdHdR4MnYcA==',
-  arm64: 'IQedvhqaisv886gwk3bR603fPTErdExQa0z3hmqi7waIeuSsQG9B+suhg6iaD74lmxMbYMRlPlg4kIioytiHGg==',
+  x64: '8hpOy4jogGewFDKDIyh4sLiDKsMKYmP0s6Y5xh2EgVgAkIjvj9sftxw2s9u6Ah4xKoUZ9nbu1Zbf4K03jL4qmg==',
+  arm64: 'mEKapEaz3mYXj27b2qXQT0da7whVAMr0hojM1EO7O4wo63XiJnTUVnMj6C3B6vh8yo5Y7ONFwpFq/264+4FCyQ==',
 }[process.arch];
 if (!integrity) throw new Error('Unsupported OpenCode container architecture');
 const name = `opencode-linux-${process.arch}-musl`;
-const response = await fetch(`https://registry.npmjs.org/${name}/-/${name}-1.18.30.tgz`, {
+const response = await fetch(`https://registry.npmjs.org/${name}/-/${name}-1.19.6.tgz`, {
   redirect: 'error', signal: AbortSignal.timeout(120_000),
 });
 if (!response.ok) throw new Error(`OpenCode download failed: ${response.status}`);

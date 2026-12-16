@@ -11,12 +11,12 @@ import {
   applySsoSession, beginSso, completeSso, endSso, isSsoLoginRequired,
   isSsoNavigationInterruption, relaySsoCallback, restoreSso, type SsoConfig,
 } from '@pdlc/ui/sso';
-import { PlatformProvider, ThemeProvider } from '@pdlc/ui/lib';
+import { ThemeProvider } from '@pdlc/ui/lib';
 import { pdlcLocales } from '@pdlc/ui/i18n';
 import {
   Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
-  ErrorState, LoadingState, PlatformHeader, PlatformLogin, PlatformMark,
-  PlatformServicesProvider, ThemeMenuItems,
+  ErrorState, LoadingState, PlatformHeader, PlatformLogin,
+  PlatformServicesProvider, ThemeMenuItems, UserAvatar,
 } from '@pdlc/ui/ui';
 import {
   capturePlatformReturn, connectPlatformProduct, finishPlatformLogin, getPlatformProduct,
@@ -28,6 +28,7 @@ import { useI18n } from '../i18n';
 import { TrackerProjectPicker } from './TrackerProjectPicker';
 import { setTrackerProject } from './tracker-context';
 import { InferenceAccess } from './InferenceAccess';
+import { PlatformBrand } from './PlatformBrand';
 import { localProductPath, productBasePath, productPath } from '../product-path';
 
 const boundaryKey = 'open-design:pdlc-session-boundary';
@@ -86,18 +87,33 @@ export function PdlcApp() {
   if (configuration === null) return <App />;
   const incorrectMount = configuration && (configuration.basePath ?? '') !== productBasePath;
   return <I18nextProvider i18n={labels}><ThemeProvider>
-    <PlatformProvider configUrl={configuration?.brandingUrl ?? null} serviceName="OpenDesign">
     {incorrectMount ? <ErrorState message="Адрес сборки OpenDesign не совпадает с адресом установки." />
       : error ? <ErrorState message="Не удалось загрузить конфигурацию OpenDesign." onRetry={load} />
       : configuration === undefined ? <LoadingState /> : <PlatformStudio config={configuration} />}
-    </PlatformProvider>
   </ThemeProvider></I18nextProvider>;
+}
+
+function PlatformAvatar({ account }: { account: PdlcIdentity }) {
+  const [avatar, setAvatar] = useState<string | null>(null);
+  useEffect(() => {
+    const request = new AbortController();
+    void fetch(productPath('/api/pdlc/account/presentation'), {
+      signal: request.signal, credentials: 'same-origin', redirect: 'error', cache: 'no-store',
+    }).then(async (response) => {
+      if (!response.ok) return;
+      const { avatarPng } = await response.json() as { avatarPng: string | null };
+      if (avatarPng && !request.signal.aborted) setAvatar(avatarPng);
+    }).catch(() => undefined);
+    return () => request.abort();
+  }, []);
+  return avatar ? <span role="img" aria-label={account.displayName} className="pdlc-account-avatar">
+    <img alt="" src={'data:image/png;base64,' + avatar} />
+  </span> : <UserAvatar name={account.displayName} userId={account.subject} size="md" />;
 }
 
 function PlatformStudio({ config }: { config: PdlcConfiguration }) {
   const { locale } = useI18n();
   const accountLabel = locale === 'ru' ? 'Аккаунт PDLC' : 'PDLC account';
-  const accountText = locale === 'ru' ? 'Аккаунт' : 'Account';
   const sso = useMemo<SsoConfig>(() => ({ issuer: config.issuer, clientId: config.clientId, namespace: 'pdlc', callbackPath }), [config]);
   const [phase, setPhase] = useState<'loading' | 'ready' | 'login' | 'error'>('loading');
   const [error, setError] = useState<string | null>(null);
@@ -246,13 +262,20 @@ function PlatformStudio({ config }: { config: PdlcConfiguration }) {
     <PlatformServicesProvider catalogUrl={config.catalogUrl}>
       <div className="pdlc-studio-shell" data-testid="pdlc-opendesign">
         <PlatformHeader currentServiceKey={config.applicationKey}
-          leading={<PlatformMark withName size="sm" />}
+          leading={<PlatformBrand url={config.brandingUrl} />}
           context={phase === 'ready' && authenticated
             ? <TrackerProjectPicker key={authenticated.identity.subject} subject={authenticated.identity.subject} /> : undefined}
-          actions={<DropdownMenu><DropdownMenuTrigger asChild>
-            <Button variant="ghost" aria-label={accountLabel}>{phase === 'ready' ? name ?? accountText : accountText}</Button>
-          </DropdownMenuTrigger><DropdownMenuContent align="end">
-            {phase === 'ready' && <><p>{name}</p><p>{email}</p></>}<ThemeMenuItems />
+          actions={<DropdownMenu modal={false}><DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" aria-label={accountLabel}>
+              {phase === 'ready' && authenticated
+                ? <PlatformAvatar key={authenticated.identity.subject} account={authenticated.identity} />
+                : <span aria-hidden="true" className="pdlc-account-avatar" />}
+            </Button>
+          </DropdownMenuTrigger><DropdownMenuContent align="end" className="w-56">
+            {phase === 'ready' && <div className="break-words px-2 py-1.5">
+              <div className="text-sm font-medium text-text-primary">{name}</div>
+              {name !== email && <div className="text-xs text-text-muted">{email}</div>}
+            </div>}<ThemeMenuItems />
             <DropdownMenuItem disabled={ending || (phase !== 'ready' && phase !== 'error')}
               onSelect={() => void logout()}>{locale === 'ru' ? 'Выйти' : 'Sign out'}</DropdownMenuItem>
           </DropdownMenuContent></DropdownMenu>} />

@@ -147,4 +147,5 @@ EXPOSE 7456
 USER open-design
 COPY --from=agent-runtime /opencode/opencode /usr/local/bin/opencode
 ENTRYPOINT ["/sbin/tini", "--"]
-CMD ["node", "apps/daemon/dist/cli.js", "--no-open"]
+# The managed agent inherits this limit and cannot write process memory into a project.
+CMD ["/bin/sh", "-ec", "ulimit -c 0; exec node apps/daemon/dist/cli.js --no-open"]
