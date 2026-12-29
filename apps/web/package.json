@@ -58,7 +58,7 @@
     "shiki": "4.1.0",
     "thinking-orbs": "0.3.1",
     "three": "0.185.1",
-    "@pdlc/ui": "file:../../vendor/pdlc-ui-0.4.0-2bbbf6be4e69.tgz",
+    "@pdlc/ui": "file:../../vendor/pdlc-ui-0.4.0-d84fe5020dee.tgz",
     "i18next": "26.4.0",
     "react-i18next": "15.7.4",
     "react-router": "8.4.0",

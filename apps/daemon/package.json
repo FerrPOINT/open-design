@@ -69,7 +69,7 @@
     "tar": "7.5.22",
     "undici": "7.29.0",
     "jose": "6.2.12",
-    "@pdlc/ui": "file:../../vendor/pdlc-ui-0.4.0-2bbbf6be4e69.tgz"
+    "@pdlc/ui": "file:../../vendor/pdlc-ui-0.4.0-d84fe5020dee.tgz"
   },
   "devDependencies": {
     "esbuild": "0.28.0",
