@@ -58,6 +58,20 @@ describe('router entry sub-views', () => {
     expect(parseRoute('/design-systems')).toEqual({ kind: 'home', view: 'design-systems' });
   });
 
+  it('parses a brand deep-link as a selected brand in the Brands tab', () => {
+    expect(parseRoute('/brands')).toEqual({ kind: 'home', view: 'brands' });
+    expect(parseRoute('/brands/brand-42')).toEqual({
+      kind: 'home',
+      view: 'brands',
+      brandId: 'brand-42',
+    });
+  });
+
+  it('round-trips an encoded brand selection through the route', () => {
+    const route = { kind: 'home', view: 'brands', brandId: 'brand / 42' } as Route;
+    expect(parseRoute(buildPath(route))).toEqual(route);
+  });
+
   it('parses /automations as the automations entry view', () => {
     expect(parseRoute('/automations')).toEqual({ kind: 'home', view: 'tasks' });
   });
@@ -88,6 +102,7 @@ describe('router entry sub-views', () => {
       { kind: 'home', view: 'tasks' } as Route,
       { kind: 'home', view: 'plugins' } as Route,
       { kind: 'home', view: 'design-systems' } as Route,
+      { kind: 'home', view: 'brands' } as Route,
       { kind: 'home', view: 'integrations' } as Route,
     ]) {
       expect(parseRoute(buildPath(route))).toEqual(route);

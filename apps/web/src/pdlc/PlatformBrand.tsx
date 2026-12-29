@@ -37,6 +37,6 @@ export function PlatformBrand({ url }: { url?: string | null }) {
     event.preventDefault();
     navigatePath(home);
   }}>
-    <span className="base-shell-mark">{brand && <BrandingMark document={brand} theme={theme} size={40} />}</span>
+    <span className="base-shell-mark">{brand && <BrandingMark document={brand} theme={theme} size="shell" />}</span>
   </a></Button>;
 }

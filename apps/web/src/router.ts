@@ -42,11 +42,9 @@ export type Route =
       kind: 'home';
       view: EntryHomeView;
       /**
-       * Optional preselected brand for the Brands tab. The tab renders
-       * everything inline in its preview panel (there is no separate detail
-       * view), so a `/brands/:id` deep-link simply drives which brand the
-       * inline preview shows. Lets external surfaces (the rail, a chat link)
-       * select a specific brand without leaving the tab.
+       * Optional preselected brand for the Brands tab. The tab renders the
+       * selected brand in its inline preview, so `/brands/:id` is a shareable
+       * selection within the tab rather than a separate detail view.
        */
       brandId?: string;
     }
@@ -120,10 +118,11 @@ export function parseRoute(pathname: string): Route {
     return { kind: 'home', view: 'design-systems' };
   }
   if (parts[0] === 'brands') {
-    // Brands merged into Design systems: a brand is a `user:<id>` design system
-    // and extraction now starts from the design-system create wizard. Legacy
-    // `/brands` and `/brands/:id` deep-links redirect onto the unified tab.
-    return { kind: 'home', view: 'design-systems' };
+    return {
+      kind: 'home',
+      view: 'brands',
+      ...(parts[1] ? { brandId: decodeURIComponent(parts[1]) } : {}),
+    };
   }
   if (parts[0] === 'automations' || parts[0] === 'tasks') {
     return { kind: 'home', view: 'tasks' };
