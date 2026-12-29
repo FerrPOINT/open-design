@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { BrandingMark, createBrandDocument, normalizeBranding, type BrandDesignDocument } from '@pdlc/ui/branding';
-import { useTheme } from '@pdlc/ui/lib';
+import { BrandingMark, createBrandDocument, type BrandDesignDocument } from '@pdlc/ui/branding';
+import { normalizeBranding, useTheme } from '@pdlc/ui/lib';
 import { Button } from '@pdlc/ui/ui';
 import { navigatePath } from '../router';
 import { productPath } from '../product-path';

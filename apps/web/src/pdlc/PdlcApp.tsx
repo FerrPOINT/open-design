@@ -9,8 +9,9 @@ import {
 } from '@pdlc/ui/auth';
 import {
   applySsoSession, beginSso, completeSso, endSso, isSsoLoginRequired,
-  isSsoNavigationInterruption, relaySsoCallback, restoreSso, type SsoConfig,
+  isSsoNavigationInterruption, restoreSso, type SsoConfig,
 } from '@pdlc/ui/sso';
+import { relaySsoCallback } from '@pdlc/ui/sso-relay';
 import { ThemeProvider } from '@pdlc/ui/lib';
 import { pdlcLocales } from '@pdlc/ui/i18n';
 import {
@@ -114,7 +115,7 @@ function PlatformAvatar({ account }: { account: PdlcIdentity }) {
 function PlatformStudio({ config }: { config: PdlcConfiguration }) {
   const { locale } = useI18n();
   const accountLabel = locale === 'ru' ? 'Аккаунт PDLC' : 'PDLC account';
-  const sso = useMemo<SsoConfig>(() => ({ issuer: config.issuer, clientId: config.clientId, namespace: 'pdlc', callbackPath }), [config]);
+  const sso = useMemo<SsoConfig>(() => ({ issuer: config.issuer, clientId: config.clientId, callbackPath }), [config]);
   const [phase, setPhase] = useState<'loading' | 'ready' | 'login' | 'error'>('loading');
   const [error, setError] = useState<string | null>(null);
   const [nonce, setNonce] = useState(0);
@@ -194,7 +195,7 @@ function PlatformStudio({ config }: { config: PdlcConfiguration }) {
       if (!active || attempt !== generation.current) return;
       try {
         const callback = window.location.pathname === callbackPath;
-        if (callback && relaySsoCallback('pdlc', callbackPath)) return;
+        if (callback && relaySsoCallback(callbackPath)) return;
         const session = callback ? await completeSso(sso) : await restoreSso(sso, returnPath());
         if (!active || attempt !== generation.current) return;
         const bound = await bindSession(session.accessToken);
@@ -258,7 +259,7 @@ function PlatformStudio({ config }: { config: PdlcConfiguration }) {
   };
   return <Router location={localProductPath(window.location.pathname) + window.location.search + window.location.hash} navigator={navigator}>
     <ApplicationAccessProvider issuer={config.issuer} token={phase === 'ready' ? token : null}
-      sessionEndpoint={sessionEndpoint} onSessionExpired={signedOut}>
+      onSessionExpired={signedOut}>
     <PlatformServicesProvider catalogUrl={config.catalogUrl}>
       <div className="pdlc-studio-shell" data-testid="pdlc-opendesign">
         <PlatformHeader currentServiceKey={config.applicationKey}

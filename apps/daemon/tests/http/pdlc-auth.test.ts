@@ -127,8 +127,8 @@ describe('PDLC request boundary', () => {
     const response = await fetch(origin + '/api/pdlc/bootstrap.js');
     const attributes = new Map<string, string>();
     const context = { window: {} as Record<string, unknown>, document: {
-      cookie: 'sdlc-ui-theme=gray',
-      documentElement: { setAttribute: (name: string, value: string) => attributes.set(name, value) },
+      cookie: 'pdlc-ui-theme=gray',
+      documentElement: { dataset: {}, setAttribute: (name: string, value: string) => attributes.set(name, value) },
     } };
     runInNewContext(await response.text(), context);
     expect(context.window.__OD_PDLC_CONFIG__).toEqual(config);
