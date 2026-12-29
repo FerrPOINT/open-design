@@ -27,7 +27,7 @@ it('selects only Tracker catalog projects and retains the choice in this account
     {id:'tracker-1',key:'BASE',name:'Platform'}, {id:'tracker-2',key:'DOCS',name:'Documentation'},
   ]}))); vi.stubGlobal('fetch', fetcher);
   render(<I18nProvider initial="en"><TrackerProjectPicker subject="alice" /></I18nProvider>);
-  const trigger = await screen.findByRole('button', {name:'Task Tracker project'});
+  const trigger = await screen.findByRole('button', {name:/^Task Tracker project:/});
   await vi.waitFor(() => expect(trigger).not.toBeDisabled());
   fireEvent.pointerDown(trigger, {button:0,ctrlKey:false});
   fireEvent.click(await screen.findByRole('menuitemradio', {name:'Documentation'}));
@@ -41,7 +41,7 @@ it('keeps an unavailable binding visible and allows switching to unassigned with
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{"projects":[]}')));
   render(<I18nProvider initial="en"><TrackerProjectPicker subject="bob" /></I18nProvider>);
   await screen.findByText('Project unavailable');
-  const trigger = screen.getByRole('button', {name:'Task Tracker project'});
+  const trigger = screen.getByRole('button', {name:/^Task Tracker project:/});
   expect(trigger).not.toBeDisabled();
   expect(sessionStorage.getItem('open-design:pdlc-tracker-project:bob')).toBe('unavailable');
   fireEvent.pointerDown(trigger, {button:0,ctrlKey:false});

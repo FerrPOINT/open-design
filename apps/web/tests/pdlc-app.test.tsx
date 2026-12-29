@@ -16,9 +16,9 @@ vi.mock('@pdlc/ui/sso', async (original) => ({
 }));
 
 const issuer = 'https://auth.example';
-function session(): SsoSession {
-  const expiresAt = Date.now() + 120_000;
-  return { accessToken: 'header.' + btoa(JSON.stringify({ sub: 'alice', exp: expiresAt / 1000 })) + '.signature',
+function session(applications = ["open-design"]): SsoSession {
+  const expiresAt = Math.floor(Date.now() / 1000) * 1000 + 120_000;
+  return { accessToken: 'header.' + btoa(JSON.stringify({ sub: 'alice', exp: expiresAt / 1000, iss: issuer, aud: 'pdlc', sid: 'fixture-session', pdlc_navigation: { role: 'user', applications } })) + '.signature',
     expiresAt, subject: 'alice', email: 'alice@example.test', name: 'Алиса', returnTo: '/' };
 }
 
@@ -26,16 +26,15 @@ describe('PDLC studio entry', () => {
   let fetcher: ReturnType<typeof vi.fn<typeof fetch>>;
   let profileSubject: string;
   let sessionStatus: number;
-  let admissionStatus: number;
   let logoutFailure: boolean;
 
   beforeEach(() => {
     window.history.replaceState(null, '', '/');
     window.__OD_PDLC_CONFIG__ = { issuer, clientId: 'open-design', publicOrigin: window.location.origin,
-      hostOrigin: null, catalogUrl: null, applicationKey: 'open-design' };
+      hostOrigin: null, catalogUrl: '/api/pdlc/catalog', applicationKey: 'open-design' };
     document.documentElement.setAttribute('data-pdlc', '');
     window.PdlcThemePreference.set('dark');
-    profileSubject = 'alice'; sessionStatus = 200; admissionStatus = 200; logoutFailure = false;
+    profileSubject = 'alice'; sessionStatus = 200; logoutFailure = false;
     vi.mocked(restoreSso).mockReset().mockResolvedValue(session());
     vi.mocked(completeSso).mockReset().mockResolvedValue(session());
     vi.mocked(beginSso).mockReset().mockResolvedValue();
@@ -43,6 +42,10 @@ describe('PDLC studio entry', () => {
     fetcher = vi.fn<typeof fetch>(async (input, init) => {
       const url = String(input);
       if (url === '/api/pdlc/inference/status') return new Response('{"state":"ready","model":"studio-main"}');
+      if (url === '/api/pdlc/catalog') return new Response(JSON.stringify({ services: [
+        { key:'open-design', label:'OpenDesign', url:'https://example.test/design/', health:'healthy' },
+        { key:'wiki', label:'Wiki', url:'https://example.test/wiki/', health:'unreachable' },
+      ] }));
       if (url === '/api/pdlc/projects') return new Response('{"projects":[]}');
       if (url === '/api/pdlc/account/presentation') return new Response('{"avatarPng":"iVBORw0KGgo="}');
       if (url === '/admin/branding') {
@@ -58,16 +61,6 @@ describe('PDLC studio entry', () => {
         if (logoutFailure) throw new TypeError('Product transport unavailable');
         return new Response(null, { status: 204 });
       }
-      if (url === '/api/pdlc/session') {
-        const now = Date.now();
-        return new Response(JSON.stringify({
-          application_access: {
-            schema_version: 1, issuer, subject: 'alice', role: 'user', applications: ['open-design'],
-            revision: 1, enforced: true, observed_at: new Date(now).toISOString(),
-            expires_at: new Date(now + 60_000).toISOString(),
-          },
-        }), { status: admissionStatus });
-      }
       throw new Error('Unexpected fixture request: ' + url);
     });
     vi.stubGlobal('fetch', fetcher);
@@ -76,6 +69,19 @@ describe('PDLC studio entry', () => {
     cleanup(); vi.unstubAllGlobals();
     delete window.__OD_PDLC_CONFIG__;
     document.documentElement.removeAttribute('data-pdlc');
+  });
+
+  it('places the shared current marker before the status dot and filters the catalog', async () => {
+    vi.mocked(restoreSso).mockResolvedValue(session(['open-design', 'wiki']));
+    render(<PdlcApp />);
+    await screen.findByTestId('studio-editor');
+    const trigger = await screen.findByRole('button', { name: 'Открыть список сервисов: OpenDesign' });
+    fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false });
+    const current = await screen.findByRole('menuitem', { name: /^OpenDesign/ });
+    const status = current.querySelector('[aria-label=Работает]');
+    expect(status?.previousElementSibling?.querySelector('[aria-label="Текущий сервис"]')).toBeTruthy();
+    const wiki = screen.getByRole('menuitem', { name: /^Wiki/ });
+    expect(wiki.querySelector('[aria-label=Недоступен]')?.previousElementSibling?.children).toHaveLength(0);
   });
 
   it('uses the product language for the shared account menu', async () => {
@@ -164,11 +170,18 @@ describe('PDLC studio entry', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Повторить' }));
     await screen.findByTestId('studio-editor');
   });
-  it('removes private content when the central access provider observes session revocation', async () => {
-    admissionStatus = 401;
+  it('does not open private content when Central Auth revokes the session before product binding', async () => {
+    sessionStatus = 401;
     render(<PdlcApp />);
     await screen.findByRole('button', { name: 'Войти через SSO' });
     expect(screen.queryByTestId('studio-editor')).toBeNull();
+  });
+  it('does not mount studio when the current navigation token excludes OpenDesign', async () => {
+    vi.mocked(restoreSso).mockResolvedValue(session([]));
+    render(<PdlcApp />);
+    await screen.findByText('Нет доступа');
+    expect(screen.queryByTestId('studio-editor')).toBeNull();
+    expect(fetcher.mock.calls.some(([url, options]) => url === '/api/pdlc/session' && options?.method !== 'POST')).toBe(false);
   });
   it('does not bind a late restoration after its document root has unmounted', async () => {
     let finish!: (value: SsoSession) => void;
