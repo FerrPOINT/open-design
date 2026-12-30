@@ -23,11 +23,7 @@
 
 当前策略是明确的：继续增强 `extended` 的信号，但不把 `critical` 变成一个越来越慢的大杂烩。
 
-合并门禁按 P0 domain 拆分运行；完整 Functional UI 套件由
-`release-prerelease.yml` 在 prerelease 元数据解析出精确构建 commit 后调用，
-并作为各平台打包与发布前的阻断门禁。也可以通过
-`.github/workflows/ui-extended-main.yml` 的 `workflow_dispatch` 手动选择
-`p0`、`p0p1` 或 `full`。
+合并门禁按 P0 domain 拆分运行。在 Forge 中使用已确认的构建 commit 执行完整 Functional UI 套件，并保留各平台打包和发布所需的验证结果。
 
 以 `origin/main@044324b9a` 合入当前分支后的状态为审计基线，Functional Playwright
 清单为 **411 tests / 44 files**：P0 166、P1 220、P2 25。数字只用于说明本轮审计

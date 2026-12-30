@@ -452,11 +452,7 @@ python3 .github/scripts/scopes.py plan --context pr \
   --files apps/web/src/App.tsx docs/architecture.md
 ```
 
-Read the decision trace from a real queue run; prefer logs over artifacts:
-
-```bash
-gh run view <run-id> --log | sed -n '/scope decision trace:/,/^}/p'
-```
+For PDLC, read the scope decision trace from the Forge job log for the exact candidate SHA.
 
 The replay must emit only `PURE`/`ESCALATED` counts, and an individual `plan`
 call must emit JSON whose `trace.threshold` matches the context. Keep these as

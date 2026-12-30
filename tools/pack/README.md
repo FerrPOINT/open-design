@@ -185,28 +185,7 @@ Linux desktop apps in this space split across formats: VS Code ships `.deb` + `.
 
 ## Branch build timing experiments
 
-`release-beta.yml` supports branch/SHA builds with `publish=false`. For a full
-macOS arm64, Intel and Windows packaging comparison, dispatch it from the branch
-carrying the workflow and pin `ref` to the commit under test:
-
-```bash
-gh workflow run release-beta.yml --ref <branch> \
-  -f ref=<commit-sha> -f publish=false \
-  -f enable_mac_arm64=true -f enable_mac_x64=true -f enable_win_x64=true \
-  -f enable_linux_x64=false \
-  -f mac_arm64_target=all -f mac_x64_target=all -f win_x64_target=all \
-  -f mac_arm64_sign_mode=notarize -f mac_x64_sign_mode=notarize \
-  -f mac_arm64_smoke_mode=core -f mac_x64_smoke_mode=core -f win_x64_smoke_mode=core
-```
-
-This creates test artifacts and isolated dogfood downloads without changing any
-channel's latest metadata. Windows signing remains off by default. `core`
-checks installation/startup; it does not exercise the full updater lifecycle.
-If the branch's packaged version is behind the current stable/beta feed, add
-`-f force=true` while retaining `-f publish=false` to permit that test build.
-Web source, tests and generated route types are validated in an independent
-same-commit job. Stable retains its existing verification gate; prerelease
-retains its independently dispatched, advisory verification.
+Use the platform-specific `pnpm tools-pack` commands above on the exact commit, locally or in a Forge packaging job. Compare the same package targets, signature mode and smoke scope across candidates. Keep experiment outputs in the Forge job artifacts with publication disabled and preserve the active update feed.
 
 Compare build step times separately from queueing, dependency installation,
 Apple notarization/retries, artifact availability, smoke, and cache transfer.
