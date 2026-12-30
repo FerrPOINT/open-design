@@ -12,16 +12,14 @@
 
 只对以下情况发送飞书告警：
 
-- workflow：主 CI，名称为 `ci`（定义在 `.github/workflows/ci.yml`）
-- event：`push`
-- branch：`main`
-- conclusion：`failure`
+- Forge 中 `main` 分支的主验证流水线
+- 流水线状态：失败
 
 不对以下情况发群告警：
 
 - 普通 PR 失败
 - feature branch 失败
-- 手动 `workflow_dispatch` 失败
+- 临时验证任务失败
 
 ## 告警群建议
 
@@ -41,7 +39,7 @@
 
 - workflow 名称
 - failing jobs 列表
-- GitHub Actions run 链接
+- Forge 流水线链接
 - `head_sha`
 - commit subject
 - commit author

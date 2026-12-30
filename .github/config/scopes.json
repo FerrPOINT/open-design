@@ -211,11 +211,6 @@
       "effects": ["web_tests_required", "workspace_validation_required"], "confidence": "medium"
     },
     {
-      "id": "ci-rerun-infra-cancel-surface",
-      "match": { "exact": [".github/workflows/rerun.atom.yml", ".github/scripts/rerun_infra_cancel.py", "e2e/tests/packaged-smoke-workflow.test.ts"] },
-      "effects": ["web_tests_required", "workspace_validation_required"], "confidence": "medium"
-    },
-    {
       "id": "workspace-fallback", "match": { "exclude": ["match://workspace-exempt"] },
       "effects": ["workspace_validation_required"], "confidence": "medium"
     },
