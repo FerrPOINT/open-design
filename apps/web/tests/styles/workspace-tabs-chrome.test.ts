@@ -427,7 +427,7 @@ describe('workspace tabs chrome styles', () => {
     expect(ruleValue(hidden, 'display')).toBe('none');
     const cluster = cssDeclarations(entryLayoutCss, '.workspace-tabs-rail-actions');
     expect(ruleValue(cluster, 'gap')).toBe('4px');
-    expect(ruleValue(cluster, 'margin')).toBe('0 0 0 14.8px');
+    expect(ruleValue(cluster, 'margin')).toBe('0 0 0 11.8px');
   });
 
   it('cross-fades the rail toggle glyphs on the ease-out curve (enter 200ms, exit 140ms)', () => {

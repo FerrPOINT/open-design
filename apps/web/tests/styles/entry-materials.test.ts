@@ -244,8 +244,16 @@ describe('entry layout materials (styles/home/entry-layout.css)', () => {
 
   it('dresses the chrome-row search + rail toggle as icon squares on the selected-row fill', () => {
     const search = declarations(entryLayoutCss, '.entry-nav-rail__search-row .entry-nav-rail__search');
-    expect(search).toMatch(/width:\s*34px/);
+    expect(search).toMatch(/width:\s*40px/);
     expect(search).toMatch(/padding:\s*0/);
+    expect(declarations(entryLayoutCss, '.entry-nav-rail__collapse')).toMatch(/width:\s*40px/);
+    expect(declarations(entryLayoutCss, '.entry-nav-rail__collapse')).toMatch(/height:\s*40px/);
+    expect(entryLayoutCss).toMatch(
+      /@media \(max-width: 767px\)[\s\S]*?\.entry-nav-rail__search-row \.entry-nav-rail__search,\s*\.entry-nav-rail__collapse\s*\{[^}]*width:\s*44px;[^}]*height:\s*44px;/,
+    );
+    expect(entryLayoutCss).toMatch(
+      /@media \(max-width: 767px\)[\s\S]*?\.workspace-tabs-rail-actions\s*\{[^}]*margin-left:\s*9\.8px;/,
+    );
     expect(declarations(entryLayoutCss, '.entry-nav-rail__search')).toMatch(/background:\s*transparent/);
     expect(declarations(entryLayoutCss, '.entry-nav-rail__collapse:hover:not(:disabled)')).toMatch(
       /background:\s*color-mix\(in srgb, var\(--text-strong\) 10%, transparent\)/,

@@ -1,0 +1,279 @@
+{
+  "schemaVersion": 1,
+  "product": "open-design",
+  "routeSource": "apps/web/src/router.ts",
+  "shellSource": "apps/web/src/App.tsx",
+  "acceptanceStatus": "pending",
+  "routes": [
+    {
+      "pattern": "/",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:home",
+      "states": ["normal", "loading", "empty", "error", "permission-denied"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/onboarding",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:onboarding",
+      "states": ["normal", "loading", "error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/projects",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:projects",
+      "states": ["normal", "loading", "empty", "error", "permission-denied", "partial-error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/projects/:projectId",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:project",
+      "states": ["normal", "loading", "not-found", "permission-denied", "error", "partial-error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/projects/:projectId/files/*",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:project-file",
+      "states": ["normal", "loading", "not-found", "permission-denied", "error", "partial-error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/projects/:projectId/conversations/:conversationId",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:project-conversation",
+      "states": ["normal", "loading", "not-found", "permission-denied", "error", "partial-error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/projects/:projectId/conversations/:conversationId/files/*",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:conversation-file",
+      "states": ["normal", "loading", "not-found", "permission-denied", "error", "partial-error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/design-systems",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:design-systems",
+      "states": ["normal", "loading", "empty", "permission-denied", "error", "partial-error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/design-systems/create",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:design-system-create",
+      "states": ["normal", "loading", "permission-denied", "error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/design-systems/:designSystemId",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:design-system-detail",
+      "states": ["normal", "loading", "not-found", "permission-denied", "error", "partial-error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/brands",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:brands-link",
+      "states": ["normal", "loading", "empty", "permission-denied", "error", "partial-error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/brands/:brandId",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:brand-link",
+      "states": ["normal", "loading", "empty", "permission-denied", "error", "partial-error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/automations",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:automations",
+      "states": ["normal", "loading", "empty", "permission-denied", "error", "partial-error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/tasks",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:tasks-link",
+      "states": ["normal", "loading", "empty", "permission-denied", "error", "partial-error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/plugins",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:plugins",
+      "states": ["normal", "loading", "empty", "permission-denied", "error", "partial-error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/plugins/:pluginId",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:plugin-detail-link",
+      "states": ["normal", "loading", "not-found", "permission-denied", "error", "partial-error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/integrations",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:integrations",
+      "states": ["normal", "loading", "empty", "permission-denied", "error", "partial-error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/settings",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:settings",
+      "states": ["normal", "loading", "permission-denied", "error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/collab-demo",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:collab-demo",
+      "states": ["normal", "loading", "empty", "error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/collab-demo/:projectId",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:collab-demo-project",
+      "states": ["normal", "loading", "empty", "not-found", "error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/community",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:community",
+      "states": ["normal", "loading", "empty", "error", "partial-error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/drafts",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:drafts",
+      "states": ["normal", "loading", "empty", "permission-denied", "error", "partial-error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/all-projects",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:all-projects",
+      "states": ["normal", "loading", "empty", "permission-denied", "error", "partial-error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/members",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:members",
+      "states": ["normal", "loading", "empty", "permission-denied", "error", "partial-error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/board",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:board",
+      "states": ["normal", "loading", "empty", "permission-denied", "error", "partial-error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/workspace-settings",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:workspace-settings",
+      "states": ["normal", "loading", "permission-denied", "error", "partial-error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/marketplace",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:marketplace",
+      "states": ["normal", "loading", "empty", "permission-denied", "error", "partial-error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/marketplace/:pluginId",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:marketplace-plugin",
+      "states": ["normal", "loading", "not-found", "permission-denied", "error", "partial-error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/desktop-pet",
+      "kind": "fullscreen",
+      "layout": "wide",
+      "roles": ["public"],
+      "fixture": "manual:desktop-pet-window",
+      "states": ["normal", "loading", "error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/*",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["authenticated"],
+      "fixture": "isolated:unmatched-path",
+      "states": ["normal"],
+      "qa": { "status": "not-run" }
+    }
+  ]
+}
