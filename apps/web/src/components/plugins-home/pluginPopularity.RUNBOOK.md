@@ -97,29 +97,13 @@ valve for freshly launched or strategically promoted templates that have not
 accrued usage yet (they would otherwise sink below the min-sample threshold).
 Add an id and it jumps to the front; keep the list short.
 
-## Refresh (weekly)
+## Refresh
 
-The rebuild runs in-repo — the same pattern as `refresh-contributors-wall` and
-`tutorials-youtube-sync`, which already run credentialed scheduled fetches here.
-
-- Generator: `scripts/refresh-plugin-popularity.ts` — queries PostHog
-  `run_finished` for the trailing 28-day `plugin_id` counts (runs + distinct
-  users), joins against the live bundled catalog (drops retired ids), blends,
-  and rewrites `pluginPopularity.generated.ts`.
-- Workflow: `.github/workflows/refresh-plugin-popularity.yml` — weekly cron +
-  `workflow_dispatch`; opens a PR with only the generated file changed via
-  `peter-evans/create-pull-request` (self-PR, no cross-repo token).
-
-Regenerate locally:
+Run the existing generator through an authorized [Forge](https://github.com/FerrPOINT/services-base/blob/main/docs/CI_CONVENTION.md) job or locally with the approved PostHog personal key. Review the generated file diff in GitHub before applying it.
 
 ```bash
-POSTHOG_PERSONAL_API_KEY=... pnpm exec tsx scripts/refresh-plugin-popularity.ts --write
+pnpm exec tsx scripts/refresh-plugin-popularity.ts --write
 ```
 
-Only the fetch needs credentials — HogQL requires a PostHog **personal** API key
-(`phx_…`). The workflow prefers `POSTHOG_PERSONAL_API_KEY` and falls back to the
-existing `POSTHOG_CLI_API_KEY` (already a personal key, used for release
-sourcemap uploads), so it may need no new secret; add `POSTHOG_PERSONAL_API_KEY`
-only if neither can query project `420348`. Until a working key resolves, the
-workflow no-ops (green) and opens no PR. The transform is deterministic and
+Supply `POSTHOG_PERSONAL_API_KEY` through the job or local process credential store. The generator queries the last 28 days of `run_finished`, joins the results against the bundled catalog and writes `pluginPopularity.generated.ts`. The transform is deterministic and
 creds-free, so a reviewer can reproduce the generated file from the raw counts.

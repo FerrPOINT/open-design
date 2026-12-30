@@ -42,8 +42,7 @@ These invariants complement the coverage posture in
 this section is the source of truth for how a UI test must be written to stay
 green under the sharded full pool.
 
-The `ui-extended-main` full pool (the prerelease gate at its resolved build
-commit, or `workflow_dispatch` with `suite=full`)
+The full `ui` suite in a Forge qualification job for the resolved build commit
 executes every non-visual functional shade in one generically sharded matrix
 (`visual-*.test.ts` is excluded by the config's `testIgnore` and runs in its
 own lane): arbitrary P0/P1/P2 interleavings, contiguous shard slices that
